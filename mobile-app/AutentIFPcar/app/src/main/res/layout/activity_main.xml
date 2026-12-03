@@ -111,7 +111,7 @@
                     android:textColor="@color/text_on_dark" />
 
                 <ProgressBar
-                    android:id="@+id/login_status"
+                    android:id="@+id/loading"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="4dp"

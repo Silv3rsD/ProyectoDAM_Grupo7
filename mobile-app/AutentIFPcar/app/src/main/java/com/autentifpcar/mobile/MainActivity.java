@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
 
         plateInput = findViewById(R.id.plate_input);
         searchButton = findViewById(R.id.search_button);
-        loading = findViewById(R.id.login_status);
+        loading = findViewById(R.id.loading);
         status = findViewById(R.id.status);
         vehicleData = findViewById(R.id.vehicle_data);
         vehicleDetails = findViewById(R.id.vehicle_details);

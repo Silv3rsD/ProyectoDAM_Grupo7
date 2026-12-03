@@ -6,3 +6,6 @@
 
 # Configuración local del SDK
 /mobile-app/AutentIFPcar/local.properties
+
+# Archivos generados por Maven
+/backend/target/
