@@ -18,6 +18,9 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import android.content.Intent;
+import android.view.View;
+
 public class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private EditText plateInput;
@@ -41,7 +44,7 @@ public class MainActivity extends Activity {
 
         plateInput = findViewById(R.id.plate_input);
         searchButton = findViewById(R.id.search_button);
-        loading = findViewById(R.id.loading);
+        loading = findViewById(R.id.login_status);
         status = findViewById(R.id.status);
         vehicleData = findViewById(R.id.vehicle_data);
         vehicleDetails = findViewById(R.id.vehicle_details);
@@ -49,6 +52,22 @@ public class MainActivity extends Activity {
         historyList = findViewById(R.id.history_list);
         historyStatus = findViewById(R.id.history_status);
         searchButton.setOnClickListener(view -> search());
+
+        Button openLoginButton = findViewById(R.id.open_login_button);
+
+        openLoginButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+
+                Intent intent = new Intent(
+                        MainActivity.this,
+                        LoginActivity.class
+                );
+
+                startActivity(intent);
+            }
+        });
     }
 
     private void search() {
@@ -178,8 +197,16 @@ public class MainActivity extends Activity {
         });
     }
 
-
     private void showDemoHistory() {
+        // El historial real todavía no está conectado a la API.
+        historyList.removeAllViews();
+        historyStatus.setText(R.string.history_pending);
+        historySection.setVisibility(View.VISIBLE);
+    }
+
+    /*
+    private void showDemoHistory() {
+
 
         // Registros ficticios para probar la interfaz.
         HistoryRecord[] records = {
@@ -208,10 +235,7 @@ public class MainActivity extends Activity {
 
             TextView item = new TextView(this);
 
-            item.setText(
-                    record.getType() + " · " + record.getDate()
-                            + "\n" + record.getDescription()
-            );
+            item.setText(record.getType() + " · " + record.getDate() + "\n" + record.getDescription());
 
             item.setTextColor(getColor(R.color.text_primary));
             item.setTextSize(16);
@@ -227,6 +251,9 @@ public class MainActivity extends Activity {
         // Mostramos la tarjeta.
         historySection.setVisibility(View.VISIBLE);
     }
+
+     */
+
 
     private void setLoading(boolean value) {
         searchButton.setEnabled(!value);
