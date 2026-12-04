@@ -58,19 +58,168 @@ public class MainActivity extends Activity {
         historyStatus = findViewById(R.id.history_status);
         searchButton.setOnClickListener(view -> search());
 
-        Button openLoginButton = findViewById(R.id.open_login_button);
+        openLoginButton = findViewById(R.id.open_login_button);
+        sessionStatus = findViewById(R.id.session_status);
 
         openLoginButton.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View view) {
 
-                Intent intent = new Intent(
-                        MainActivity.this,
-                        LoginActivity.class
-                );
+                SessionManager session = SessionManager.getInstance();
 
-                startActivity(intent);
+                if (session.isLoggedIn()) {
+
+                    // Cerramos sesión.
+                    session.logout();
+
+                    openLoginButton.setText(R.string.login_button_text);
+                    sessionStatus.setText(R.string.session_logged_out);
+
+                } else {
+
+                    // Abrimos el login.
+                    Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+
+                    startActivity(intent);
+                }
+            }
+        });
+    }
+
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        // Actualizamos la sesión al volver a esta pantalla.
+        refreshSession();
+    }
+
+    private void refreshSession() {
+
+        final String token =
+                SessionManager.getInstance().getToken();
+
+        // Si no hay JWT, mostramos la opción de iniciar sesión.
+        if (token == null || token.isEmpty()) {
+
+            openLoginButton.setText(R.string.login_button_text);
+            sessionStatus.setText(R.string.session_not_logged_in);
+
+            return;
+        }
+
+        // Hay un token: comprobamos si sigue siendo válido.
+        openLoginButton.setText(R.string.session_logout);
+        sessionStatus.setText(R.string.session_checking);
+
+        executor.execute(new Runnable() {
+
+            @Override
+            public void run() {
+
+                try {
+
+                    final String username =
+                            authApi.getCurrentUsername(token);
+
+                    runOnUiThread(new Runnable() {
+
+                        @Override
+                        public void run() {
+
+                            if (isFinishing() || isDestroyed()) {
+                                return;
+                            }
+
+                            // Evitamos mostrar resultados de otra sesión.
+                            if (!token.equals(
+                                    SessionManager.getInstance().getToken()
+                            )) {
+                                return;
+                            }
+
+                            String role =
+                                    SessionManager.getInstance().getRole();
+
+                            sessionStatus.setText(
+                                    getString(
+                                            R.string.session_active,
+                                            username,
+                                            role
+                                    )
+                            );
+                        }
+                    });
+
+                } catch (AuthApi.HttpException error) {
+
+                    if (error.getStatusCode() == 401) {
+
+                        // El servidor ha rechazado el JWT.
+                        runOnUiThread(new Runnable() {
+
+                            @Override
+                            public void run() {
+
+                                if (isFinishing() || isDestroyed()) {
+                                    return;
+                                }
+
+                                if (!token.equals(
+                                        SessionManager.getInstance().getToken()
+                                )) {
+                                    return;
+                                }
+
+                                SessionManager.getInstance().logout();
+
+                                openLoginButton.setText(
+                                        R.string.login_button_text
+                                );
+
+                                sessionStatus.setText(
+                                        R.string.session_expired
+                                );
+                            }
+                        });
+
+                    } else {
+
+                        showSessionWarning(token);
+                    }
+
+                } catch (IOException error) {
+
+                    showSessionWarning(token);
+
+                } catch (JSONException error) {
+
+                    showSessionWarning(token);
+                }
+            }
+        });
+    }
+
+    private void showSessionWarning(final String token) {
+
+        runOnUiThread(new Runnable() {
+
+            @Override
+            public void run() {
+
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (!token.equals(
+                        SessionManager.getInstance().getToken()
+                )) {
+                    return;
+                }
+
+                sessionStatus.setText(R.string.session_check_failed);
             }
         });
     }
