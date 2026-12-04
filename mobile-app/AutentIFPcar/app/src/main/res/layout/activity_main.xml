@@ -73,6 +73,18 @@
                 android:accessibilityLiveRegion="polite" />
 
 
+            <!-- ACCESO A LA SOLICITUD DE VEHÍCULOS -->
+            <Button
+                android:id="@+id/request_vehicle_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/request_title"
+                android:backgroundTint="@color/primary_blue"
+                android:textColor="@color/text_on_dark"
+                android:visibility="gone" />
+
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
     private TextView sessionStatus;
     private AuthApi authApi;
 
+    private Button requestVehicleButton;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -73,6 +75,8 @@ public class MainActivity extends Activity {
                     // Cerramos sesión.
                     session.logout();
 
+                    requestVehicleButton.setVisibility(View.GONE);
+
                     openLoginButton.setText(R.string.login_button_text);
                     sessionStatus.setText(R.string.session_logged_out);
 
@@ -83,6 +87,26 @@ public class MainActivity extends Activity {
 
                     startActivity(intent);
                 }
+            }
+        });
+
+        requestVehicleButton = findViewById(R.id.request_vehicle_button);
+
+        requestVehicleButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+
+                if (!SessionManager.getInstance().isLoggedIn()) {
+                    return;
+                }
+
+                Intent intent = new Intent(
+                        MainActivity.this,
+                        VehicleRequestActivity.class
+                );
+
+                startActivity(intent);
             }
         });
     }
@@ -98,8 +122,9 @@ public class MainActivity extends Activity {
 
     private void refreshSession() {
 
-        final String token =
-                SessionManager.getInstance().getToken();
+        final String token = SessionManager.getInstance().getToken();
+
+        requestVehicleButton.setVisibility(View.GONE);
 
         // Si no hay JWT, mostramos la opción de iniciar sesión.
         if (token == null || token.isEmpty()) {
@@ -121,8 +146,9 @@ public class MainActivity extends Activity {
 
                 try {
 
-                    final String username =
-                            authApi.getCurrentUsername(token);
+                    final String username = authApi.getCurrentUsername(token);
+
+                    requestVehicleButton.setVisibility(View.VISIBLE);
 
                     runOnUiThread(new Runnable() {
 

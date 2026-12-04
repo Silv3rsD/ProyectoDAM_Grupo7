@@ -63,4 +63,30 @@
     <string name="session_expired">Tu sesión ha caducado. Inicia sesión de nuevo.</string>
     <string name="session_check_failed">No se ha podido comprobar la sesión con el servidor. Comprueba la conexión.</string>
 
+
+    <!-- SOLICITUD DE VEHÍCULOS -->
+    <string name="request_title">Solicitar publicación de vehículo</string>
+    <string name="request_description">Introduce los datos del vehículo para preparar su solicitud de publicación.</string>
+
+    <string name="request_plate_hint">Matrícula</string>
+    <string name="request_vin_hint">Número de bastidor (17 caracteres)</string>
+    <string name="request_brand_hint">Marca</string>
+    <string name="request_model_hint">Modelo</string>
+    <string name="request_year_hint">Año de fabricación</string>
+    <string name="request_mileage_hint">Kilometraje actual</string>
+    <string name="request_notes_hint">Observaciones (opcional)</string>
+
+    <string name="request_review_button">Revisar datos</string>
+    <string name="request_review_title">Resumen del vehículo</string>
+    <string name="request_not_sent">Los datos todavía no se han enviado. La publicación y los documentos se incorporarán en las siguientes fases.</string>
+
+    <string name="request_vin_invalid">Introduce un bastidor válido de 17 caracteres.</string>
+    <string name="request_brand_required">Introduce la marca del vehículo.</string>
+    <string name="request_model_required">Introduce el modelo del vehículo.</string>
+    <string name="request_year_invalid">Introduce un año válido.</string>
+    <string name="request_mileage_invalid">Introduce un kilometraje válido.</string>
+    <string name="request_no_notes">Sin observaciones</string>
+
+    <string name="request_summary">Matrícula: %1$s\nBastidor: %2$s\nMarca: %3$s\nModelo: %4$s\nAño: %5$d\nKilometraje: %6$d km\nObservaciones: %7$s</string>
+
 </resources>
