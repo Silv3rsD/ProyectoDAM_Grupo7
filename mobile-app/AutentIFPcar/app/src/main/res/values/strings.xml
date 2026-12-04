@@ -22,4 +22,36 @@
     <string name="history_title">Historial del vehículo</string>
     <string name="history_pending">El historial todavía no está conectado al servidor.</string>
     <string name="history_demo_warning">DEMOSTRACIÓN: datos ficticios no vinculados al vehículo consultado.</string>
+    <string name="title_activity_login">LoginActivity</string>
+    <string name="prompt_email">Email</string>
+    <string name="prompt_password">Password</string>
+    <string name="action_sign_in">Sign in or register</string>
+    <string name="action_sign_in_short">Sign in</string>
+    <string name="welcome">"Welcome !"</string>
+    <string name="invalid_username">Not a valid username</string>
+    <string name="invalid_password">Password must be >5 characters</string>
+    <string name="login_failed">"Login failed"</string>
+
+    <!-- LOGIN -->
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_description">Accede a tu cuenta de AutentIFPcar.</string>
+    <string name="login_username_label">Nombre de usuario</string>
+    <string name="login_username_hint">Introduce tu usuario</string>
+    <string name="login_password_label">Contraseña</string>
+    <string name="login_password_hint">Introduce tu contraseña</string>
+    <string name="login_button_text">Iniciar sesión</string>
+    <string name="login_username_required">Introduce tu nombre de usuario.</string>
+    <string name="login_password_required">Introduce tu contraseña.</string>
+    <string name="login_pending_api">Formulario correcto. Conexión con el servidor pendiente.</string>
+
+
+    <!-- RESULTADOS DE AUTENTICACIÓN -->
+    <string name="login_loading">Comprobando credenciales…</string>
+    <string name="login_success">Inicio de sesión correcto. Rol: %1$s</string>
+    <string name="login_invalid_credentials">Usuario o contraseña incorrectos.</string>
+    <string name="login_access_denied">La cuenta no tiene acceso. Comprueba su estado o verificación.</string>
+    <string name="login_bad_request">Los datos enviados no son válidos.</string>
+    <string name="login_server_error">Error del servidor al iniciar sesión.</string>
+    <string name="login_connection_error">No se puede conectar con el servidor.</string>
+    <string name="login_invalid_response">El servidor ha devuelto una respuesta incompleta.</string>
 </resources>

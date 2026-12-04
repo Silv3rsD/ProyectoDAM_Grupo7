@@ -51,6 +51,15 @@
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
+            <Button
+                android:id="@+id/open_login_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/login_button_text"
+                android:backgroundTint="@color/primary_blue"
+                android:textColor="@color/text_on_dark" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
