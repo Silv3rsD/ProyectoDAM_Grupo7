@@ -23,11 +23,10 @@ public class LoginActivity extends Activity {
     private AuthApi authApi;
 
     // Ejecutamos las peticiones fuera del hilo principal.
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     // Token temporal de esta pantalla.
-    private String sessionToken;
+    //private String sessionToken;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,11 +52,9 @@ public class LoginActivity extends Activity {
 
     private void login() {
 
-        final String username =
-                usernameInput.getText().toString().trim();
+        final String username = usernameInput.getText().toString().trim();
 
-        final String password =
-                passwordInput.getText().toString();
+        final String password = passwordInput.getText().toString();
 
         usernameInput.setError(null);
         passwordInput.setError(null);
@@ -71,9 +68,7 @@ public class LoginActivity extends Activity {
         }
 
         if (password.isEmpty()) {
-            passwordInput.setError(
-                    getString(R.string.login_password_required)
-            );
+            passwordInput.setError(getString(R.string.login_password_required));
             passwordInput.requestFocus();
             return;
         }
@@ -90,8 +85,7 @@ public class LoginActivity extends Activity {
             public void run() {
 
                 try {
-                    final AuthApi.LoginResult result =
-                            authApi.login(username, password);
+                    final AuthApi.LoginResult result = authApi.login(username, password);
 
                     runOnUiThread(new Runnable() {
 
@@ -102,18 +96,28 @@ public class LoginActivity extends Activity {
                                 return;
                             }
 
+                            /*
                             // Conservamos temporalmente el JWT en memoria.
                             sessionToken = result.getToken();
 
                             loginButton.setEnabled(true);
                             passwordInput.setText("");
 
-                            loginStatus.setText(
-                                    getString(
-                                            R.string.login_success,
-                                            result.getRole()
-                                    )
+                            loginStatus.setText(getString( R.string.login_success, result.getRole()
+                                    ));
+                             */
+
+                            // Guardamos el token y el rol en SessionManager.
+                            SessionManager.getInstance().saveSession(
+                                    result.getToken(),
+                                    result.getRole()
                             );
+
+                            // Limpiamos la contraseña de la pantalla.
+                            passwordInput.setText("");
+
+                            // Cerramos LoginActivity para regresar a MainActivity.
+                            finish();
                         }
                     });
 
@@ -165,7 +169,7 @@ public class LoginActivity extends Activity {
     @Override
     protected void onDestroy() {
 
-        sessionToken = null;
+        //sessionToken = null;
         executor.shutdownNow();
 
         super.onDestroy();

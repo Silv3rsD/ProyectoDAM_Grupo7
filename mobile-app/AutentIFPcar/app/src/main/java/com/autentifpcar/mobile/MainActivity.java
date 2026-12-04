@@ -35,12 +35,17 @@ public class MainActivity extends Activity {
 
     private VehicleApi vehicleApi;
 
+    private Button openLoginButton;
+    private TextView sessionStatus;
+    private AuthApi authApi;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_main);
 
         vehicleApi = new VehicleApi(getString(R.string.api_base_url));
+        authApi = new AuthApi(getString(R.string.api_base_url));
 
         plateInput = findViewById(R.id.plate_input);
         searchButton = findViewById(R.id.search_button);

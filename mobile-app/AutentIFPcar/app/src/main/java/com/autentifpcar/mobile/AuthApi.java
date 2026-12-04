@@ -99,6 +99,78 @@ public class AuthApi {
         }
     }
 
+    public String getCurrentUsername(String token)
+            throws IOException, JSONException {
+
+        if (token == null || token.isEmpty()) {
+            throw new IOException("No hay una sesión activa");
+        }
+
+        HttpURLConnection connection = null;
+
+        try {
+            URL url = new URL(baseUrl + "/api/auth/me");
+
+            connection = (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
+
+            connection.setRequestProperty(
+                    "Accept",
+                    "application/json"
+            );
+
+            // Enviamos el JWT para identificarnos.
+            connection.setRequestProperty(
+                    "Authorization",
+                    "Bearer " + token
+            );
+
+            int code = connection.getResponseCode();
+
+            if (code != HttpURLConnection.HTTP_OK) {
+                throw new HttpException(code);
+            }
+
+            // Leemos el JSON recibido.
+            StringBuilder body = new StringBuilder();
+
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(
+                            connection.getInputStream(),
+                            StandardCharsets.UTF_8
+                    )
+            )) {
+
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    body.append(line);
+                }
+            }
+
+            JSONObject response = new JSONObject(body.toString());
+
+            String username = response.optString("username", "");
+
+            if (username.isEmpty()) {
+                throw new JSONException(
+                        "La respuesta no contiene el nombre de usuario"
+                );
+            }
+
+            return username;
+
+        } finally {
+
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
     // Resultado de un inicio de sesión correcto.
     public static class LoginResult {
 
