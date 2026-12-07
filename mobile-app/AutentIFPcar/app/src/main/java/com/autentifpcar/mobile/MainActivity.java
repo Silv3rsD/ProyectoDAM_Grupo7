@@ -148,7 +148,7 @@ public class MainActivity extends Activity {
 
                     final String username = authApi.getCurrentUsername(token);
 
-                    requestVehicleButton.setVisibility(View.VISIBLE);
+                    //requestVehicleButton.setVisibility(View.VISIBLE);
 
                     runOnUiThread(new Runnable() {
 
