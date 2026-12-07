@@ -1,6 +1,5 @@
 package com.autentifpcar.mobile;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.View;
@@ -11,7 +10,20 @@ import android.widget.Toast;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class VehicleRequestActivity extends Activity {
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
+import android.widget.TextView;
+
+import androidx.activity.ComponentActivity;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class VehicleRequestActivity extends ComponentActivity {
 
     private EditText plateInput;
     private EditText vinInput;
@@ -23,9 +35,46 @@ public class VehicleRequestActivity extends Activity {
 
     private Button reviewButton;
 
+    // Referencias a los documentos seleccionados.
+    private final ArrayList<Uri> selectedDocuments = new ArrayList<>();
+
+    private static final String DOCUMENTS_STATE = "selected_documents";
+
+    private ActivityResultLauncher<String[]> documentPicker;
+
+    private TextView documentsStatus;
+    private Button removeDocumentsButton;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Registramos el selector de documentos de Android.
+        documentPicker = registerForActivityResult(
+                new ActivityResultContracts.OpenMultipleDocuments(),
+                new ActivityResultCallback<List<Uri>>() {
+
+                    @Override
+                    public void onActivityResult(List<Uri> uris) {
+
+                        // Si el usuario cancela, no añadimos nada.
+                        if (uris == null || uris.isEmpty()) {
+                            return;
+                        }
+
+                        // Añadimos los documentos sin duplicados.
+                        for (Uri uri : uris) {
+
+                            if (uri != null && !selectedDocuments.contains(uri)) {
+                                selectedDocuments.add(uri);
+                            }
+                        }
+
+                        updateDocumentsStatus();
+                    }
+                }
+        );
 
         // Esta pantalla requiere una sesión iniciada.
         if (!SessionManager.getInstance().isLoggedIn()) {
@@ -59,18 +108,152 @@ public class VehicleRequestActivity extends Activity {
                 reviewVehicle();
             }
         });
+
+        // Elementos de la sección de documentos.
+        Button attachButton = findViewById(R.id.request_attach_button);
+
+        documentsStatus = findViewById(R.id.request_documents_status);
+
+        removeDocumentsButton = findViewById(
+                R.id.request_remove_documents_button
+        );
+
+        // Recuperamos las referencias si la pantalla se recrea.
+        if (savedInstanceState != null) {
+
+            ArrayList<String> savedUris =
+                    savedInstanceState.getStringArrayList(DOCUMENTS_STATE);
+
+            if (savedUris != null) {
+
+                for (String savedUri : savedUris) {
+                    selectedDocuments.add(Uri.parse(savedUri));
+                }
+            }
+        }
+
+        updateDocumentsStatus();
+
+        // Abrir el selector de Android.
+        attachButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+
+                documentPicker.launch(new String[]{
+                        "application/pdf",
+                        "image/jpeg",
+                        "image/png"
+                });
+            }
+        });
+
+        // Quitar todos los documentos seleccionados.
+        removeDocumentsButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+
+                selectedDocuments.clear();
+                updateDocumentsStatus();
+            }
+        });
+
+    }
+
+    // Actualizamos la información visible del formulario.
+    private void updateDocumentsStatus() {
+
+        documentsStatus.setText(getDocumentsSummary());
+
+        if (selectedDocuments.isEmpty()) {
+            removeDocumentsButton.setVisibility(View.GONE);
+        } else {
+            removeDocumentsButton.setVisibility(View.VISIBLE);
+        }
+    }
+
+    // Preparamos el listado de documentos.
+    private String getDocumentsSummary() {
+
+        if (selectedDocuments.isEmpty()) {
+            return getString(R.string.request_no_documents);
+        }
+
+        StringBuilder summary = new StringBuilder();
+
+        summary.append(
+                getString(
+                        R.string.request_selected_count,
+                        selectedDocuments.size()
+                )
+        );
+
+        for (Uri uri : selectedDocuments) {
+
+            summary.append("\n• ");
+            summary.append(getDocumentName(uri));
+        }
+
+        return summary.toString();
+    }
+
+    // Obtenemos el nombre que muestra Android.
+    private String getDocumentName(Uri uri) {
+
+        try (Cursor cursor = getContentResolver().query(
+                uri,
+                new String[]{OpenableColumns.DISPLAY_NAME},
+                null,
+                null,
+                null
+        )) {
+
+            if (cursor != null && cursor.moveToFirst()) {
+
+                int index = cursor.getColumnIndex(
+                        OpenableColumns.DISPLAY_NAME
+                );
+
+                if (index >= 0) {
+
+                    String name = cursor.getString(index);
+
+                    if (name != null && !name.isEmpty()) {
+                        return name;
+                    }
+                }
+            }
+
+        } catch (SecurityException error) {
+            // Si Android no permite leer el nombre,
+            // mostramos un nombre genérico.
+        }
+
+        return getString(R.string.request_document_unnamed);
+    }
+
+    // Conservamos la selección durante una recreación de la pantalla, por ejemplo, al girar el móvil.
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+
+        ArrayList<String> savedUris = new ArrayList<>();
+
+        for (Uri uri : selectedDocuments) {
+            savedUris.add(uri.toString());
+        }
+
+        outState.putStringArrayList(DOCUMENTS_STATE, savedUris);
+
+        super.onSaveInstanceState(outState);
     }
 
     private void reviewVehicle() {
 
         // Recogemos los datos del formulario.
-        String plate = MainActivity.normalizePlate(
-                plateInput.getText().toString()
-        );
+        String plate = MainActivity.normalizePlate( plateInput.getText().toString());
 
-        String vin = vinInput.getText().toString()
-                .trim()
-                .toUpperCase(Locale.ROOT);
+        String vin = vinInput.getText().toString().trim().toUpperCase(Locale.ROOT);
 
         String brand = brandInput.getText().toString().trim();
         String model = modelInput.getText().toString().trim();
@@ -164,15 +347,19 @@ public class VehicleRequestActivity extends Activity {
                 notes
         );
 
-        // Mostramos los datos revisados.
-        // Todavía no enviamos ninguna petición a la API.
+
+        // Mostramos los datos del vehículo y la documentación elegida.
         new AlertDialog.Builder(this)
                 .setTitle(R.string.request_review_title)
                 .setMessage(
-                        summary + "\n\n"
+                        summary
+                                + "\n\n"
+                                + getDocumentsSummary()
+                                + "\n\n"
                                 + getString(R.string.request_not_sent)
                 )
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
+
     }
 }

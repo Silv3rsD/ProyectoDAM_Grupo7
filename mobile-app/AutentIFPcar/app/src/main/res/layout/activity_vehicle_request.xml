@@ -122,6 +122,51 @@
                 android:minLines="3"
                 android:maxLength="1000" />
 
+            <!-- DOCUMENTACIÓN DEL VEHÍCULO -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/request_documents_title"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:textSize="17sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/request_documents_description"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/request_attach_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:text="@string/request_attach_button"
+                android:backgroundTint="@color/primary_blue"
+                android:textColor="@color/text_on_dark" />
+
+            <TextView
+                android:id="@+id/request_documents_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/request_no_documents"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/request_remove_documents_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/request_remove_documents"
+                android:visibility="gone" />
+
             <!-- REVISAR DATOS -->
             <Button
                 android:id="@+id/request_review_button"

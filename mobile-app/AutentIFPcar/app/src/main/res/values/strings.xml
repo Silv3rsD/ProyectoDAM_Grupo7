@@ -89,4 +89,14 @@
 
     <string name="request_summary">Matrícula: %1$s\nBastidor: %2$s\nMarca: %3$s\nModelo: %4$s\nAño: %5$d\nKilometraje: %6$d km\nObservaciones: %7$s</string>
 
+    <!-- DOCUMENTACIÓN DE LA SOLICITUD -->
+    <string name="request_documents_title">Documentación del vehículo</string>
+    <string name="request_documents_description">Adjunta archivos PDF o imágenes JPG/PNG que ayuden a verificar la información del vehículo.</string>
+    <string name="request_attach_button">Seleccionar documentos</string>
+    <string name="request_no_documents">No hay documentos seleccionados.</string>
+    <string name="request_selected_count">Documentos seleccionados: %1$d</string>
+    <string name="request_remove_documents">Quitar todos los documentos</string>
+    <string name="request_document_unnamed">Documento sin nombre</string>
+    <string name="request_picker_unavailable">No se ha podido abrir el selector de archivos.</string>
+
 </resources>
