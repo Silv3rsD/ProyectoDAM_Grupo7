@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
 
         final String token = SessionManager.getInstance().getToken();
 
-        requestVehicleButton.setVisibility(View.GONE);
+        //requestVehicleButton.setVisibility(View.GONE);
 
         // Si no hay JWT, mostramos la opción de iniciar sesión.
         if (token == null || token.isEmpty()) {
@@ -159,15 +159,17 @@ public class MainActivity extends Activity {
                                 return;
                             }
 
-                            // Evitamos mostrar resultados de otra sesión.
+                            // Comprobamos que seguimos usando la misma sesión.
                             if (!token.equals(
                                     SessionManager.getInstance().getToken()
                             )) {
                                 return;
                             }
 
-                            String role =
-                                    SessionManager.getInstance().getRole();
+                            // Ahora sí: estamos en el hilo principal.
+                            requestVehicleButton.setVisibility(View.VISIBLE);
+
+                            String role = SessionManager.getInstance().getRole();
 
                             sessionStatus.setText(
                                     getString(
