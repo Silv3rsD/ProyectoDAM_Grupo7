@@ -23,6 +23,15 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.content.DialogInterface;
+
+import org.json.JSONException;
+
+import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+
 public class VehicleRequestActivity extends ComponentActivity {
 
     private EditText plateInput;
@@ -34,6 +43,23 @@ public class VehicleRequestActivity extends ComponentActivity {
     private EditText notesInput;
 
     private Button reviewButton;
+
+    // Peticiones al backend oficial.
+    private VehicleRequestApi requestApi;
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    // Estado de envío.
+    private boolean sending = false;
+    private boolean uncertainCreation = false;
+
+    private volatile String createdVin;
+    private volatile String reviewStatus;
+    private volatile int uploadedCount = 0;
+
+    // Referencia al botón para desactivarlo mientras enviamos.
+    private Button attachButton;
+
 
     // Referencias a los documentos seleccionados.
     private final ArrayList<Uri> selectedDocuments = new ArrayList<>();
@@ -90,6 +116,8 @@ public class VehicleRequestActivity extends ComponentActivity {
 
         setContentView(R.layout.activity_vehicle_request);
 
+        requestApi = new VehicleRequestApi( getString(R.string.api_base_url), getContentResolver());
+
         // Relacionamos los campos con el XML.
         plateInput = findViewById(R.id.request_plate);
         vinInput = findViewById(R.id.request_vin);
@@ -98,6 +126,9 @@ public class VehicleRequestActivity extends ComponentActivity {
         yearInput = findViewById(R.id.request_year);
         mileageInput = findViewById(R.id.request_mileage);
         notesInput = findViewById(R.id.request_notes);
+
+        //Actualmente backend no dispone para almacenar observaciones.
+        notesInput.setVisibility(View.GONE);
 
         reviewButton = findViewById(R.id.request_review_button);
 
@@ -110,7 +141,7 @@ public class VehicleRequestActivity extends ComponentActivity {
         });
 
         // Elementos de la sección de documentos.
-        Button attachButton = findViewById(R.id.request_attach_button);
+        attachButton = findViewById(R.id.request_attach_button);
 
         documentsStatus = findViewById(R.id.request_documents_status);
 
@@ -250,6 +281,10 @@ public class VehicleRequestActivity extends ComponentActivity {
 
     private void reviewVehicle() {
 
+        if (sending || createdVin != null || uncertainCreation) {
+            return;
+        }
+
         // Recogemos los datos del formulario.
         String plate = MainActivity.normalizePlate( plateInput.getText().toString());
 
@@ -331,11 +366,18 @@ public class VehicleRequestActivity extends ComponentActivity {
         plateInput.setText(plate);
         vinInput.setText(vin);
 
-        if (notes.isEmpty()) {
-            notes = getString(R.string.request_no_notes);
+        if (selectedDocuments.size() > 3) {
+
+            new AlertDialog.Builder(this).setMessage(R.string.official_too_many).setPositiveButton(android.R.string.ok, null).show();
+
+            return;
         }
 
-        // Preparamos el resumen para el usuario.
+// Copiamos la selección para que no cambie durante el envío.
+        final ArrayList<Uri> documents =
+                new ArrayList<>(selectedDocuments);
+
+// El backend oficial no dispone todavía de observaciones.
         String summary = getString(
                 R.string.request_summary,
                 plate,
@@ -344,11 +386,9 @@ public class VehicleRequestActivity extends ComponentActivity {
                 model,
                 year,
                 mileage,
-                notes
+                getString(R.string.official_notes_not_supported)
         );
 
-
-        // Mostramos los datos del vehículo y la documentación elegida.
         new AlertDialog.Builder(this)
                 .setTitle(R.string.request_review_title)
                 .setMessage(
@@ -356,10 +396,283 @@ public class VehicleRequestActivity extends ComponentActivity {
                                 + "\n\n"
                                 + getDocumentsSummary()
                                 + "\n\n"
-                                + getString(R.string.request_not_sent)
+                                + getString(R.string.official_send_notice)
                 )
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(
+                        R.string.official_send_button,
+                        new DialogInterface.OnClickListener() {
 
+                            @Override
+                            public void onClick(
+                                    DialogInterface dialog,
+                                    int which
+                            ) {
+
+                                sendVehicle(
+                                        plate,
+                                        vin,
+                                        brand,
+                                        model,
+                                        year,
+                                        mileage,
+                                        documents
+                                );
+                            }
+                        }
+                )
+                .show();
     }
+
+
+    private void sendVehicle(
+            final String plate,
+            final String vin,
+            final String brand,
+            final String model,
+            final int year,
+            final int mileage,
+            final List<Uri> documents
+    ) {
+
+        if (sending || createdVin != null || uncertainCreation) {
+            return;
+        }
+
+        final String token =
+                SessionManager.getInstance().getToken();
+
+        if (token == null || token.isEmpty()) {
+
+            Toast.makeText(
+                    this,
+                    R.string.session_not_logged_in,
+                    Toast.LENGTH_LONG
+            ).show();
+
+            finish();
+            return;
+        }
+
+        sending = true;
+        reviewButton.setEnabled(false);
+        attachButton.setEnabled(false);
+        removeDocumentsButton.setEnabled(false);
+        reviewButton.setText(R.string.official_sending);
+
+        executor.execute(new Runnable() {
+
+            @Override
+            public void run() {
+
+                boolean createStarted = false;
+
+                try {
+
+                    // Comprobamos todos los archivos antes del POST.
+                    requestApi.validateDocuments(documents);
+
+                    // Primero creamos el vehículo.
+                    createStarted = true;
+
+                    VehicleRequestApi.CreateResult result =
+                            requestApi.createVehicle(
+                                    token,
+                                    plate,
+                                    vin,
+                                    brand,
+                                    model,
+                                    year,
+                                    mileage
+                            );
+
+                    createdVin = result.getVin();
+                    reviewStatus = result.getReviewStatus();
+
+                    // Después enviamos sus documentos.
+                    for (Uri document : documents) {
+
+                        requestApi.uploadDocument(
+                                token,
+                                createdVin,
+                                document
+                        );
+
+                        uploadedCount++;
+                    }
+
+                    showSendSuccess(token);
+
+                } catch (VehicleRequestApi.HttpException error) {
+
+                    int code = error.getStatusCode();
+
+                    boolean uncertain = createStarted
+                            && (code == 408 || code == 409 || code >= 500);
+
+                    showSendError(
+                            token,
+                            "Error HTTP: " + code,
+                            uncertain,
+                            documents.size()
+                    );
+                    
+                } catch (IOException error) {
+
+                    showSendError(
+                            token,
+                            error.getMessage(),
+                            createStarted,
+                            documents.size()
+                    );
+
+                } catch (JSONException error) {
+
+                    showSendError(
+                            token,
+                            "Respuesta incorrecta del servidor.",
+                            true,
+                            documents.size()
+                    );
+                }
+            }
+        });
+    }
+
+    private void showSendSuccess(final String token) {
+
+        runOnUiThread(new Runnable() {
+
+            @Override
+            public void run() {
+
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (!token.equals(
+                        SessionManager.getInstance().getToken()
+                )) {
+                    return;
+                }
+
+                sending = false;
+                lockCreatedForm();
+
+                new AlertDialog.Builder(
+                        VehicleRequestActivity.this
+                )
+                        .setTitle(R.string.official_success_title)
+                        .setMessage(
+                                getString(
+                                        R.string.official_success,
+                                        createdVin,
+                                        reviewStatus,
+                                        uploadedCount
+                                )
+                        )
+                        .setPositiveButton(
+                                android.R.string.ok,
+                                null
+                        )
+                        .show();
+            }
+        });
+    }
+
+    private void showSendError(
+            final String token,
+            final String detail,
+            final boolean uncertain,
+            final int totalDocuments
+    ) {
+
+        runOnUiThread(new Runnable() {
+
+            @Override
+            public void run() {
+
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (!token.equals(
+                        SessionManager.getInstance().getToken()
+                )) {
+                    return;
+                }
+
+                sending = false;
+                reviewButton.setText(R.string.request_review_button);
+
+                String message;
+
+                if (createdVin != null) {
+
+                    // El vehículo ya existe. No repetimos el POST.
+                    lockCreatedForm();
+
+                    message = getString(
+                            R.string.official_partial,
+                            createdVin,
+                            uploadedCount,
+                            totalDocuments
+                    );
+
+                } else if (uncertain) {
+
+                    // No sabemos si el servidor llegó a crearlo.
+                    uncertainCreation = true;
+                    reviewButton.setEnabled(false);
+
+                    message = getString(R.string.official_uncertain);
+
+                } else {
+
+                    // El servidor rechazó la operación.
+                    reviewButton.setEnabled(true);
+                    attachButton.setEnabled(true);
+                    removeDocumentsButton.setEnabled(true);
+
+                    message = getString(
+                            R.string.official_retry_allowed
+                    );
+                }
+
+                new AlertDialog.Builder(
+                        VehicleRequestActivity.this
+                )
+                        .setTitle(R.string.official_error_title)
+                        .setMessage(detail + "\n\n" + message)
+                        .setPositiveButton(
+                                android.R.string.ok,
+                                null
+                        )
+                        .show();
+            }
+        });
+    }
+
+    private void lockCreatedForm() {
+
+        plateInput.setEnabled(false);
+        vinInput.setEnabled(false);
+        brandInput.setEnabled(false);
+        modelInput.setEnabled(false);
+        yearInput.setEnabled(false);
+        mileageInput.setEnabled(false);
+
+        reviewButton.setEnabled(false);
+        attachButton.setEnabled(false);
+        removeDocumentsButton.setEnabled(false);
+    }
+
+    @Override
+    protected void onDestroy() {
+
+        executor.shutdownNow();
+
+        super.onDestroy();
+    }
+
 }
