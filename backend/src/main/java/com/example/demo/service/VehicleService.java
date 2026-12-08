@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.example.demo.model.ReviewStatus;
 import com.example.demo.dto.VehicleResponse;
 import com.example.demo.model.Vehicle;
 import com.example.demo.repository.VehicleRepository;
@@ -28,7 +28,7 @@ public class VehicleService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Matrícula inválida");
         }
 
-        Vehicle v = repository.findByLicensePlateAndValidatedTrue(plate)
+        Vehicle v = repository.findByLicensePlateAndReviewStatus(plate, ReviewStatus.APPROVED)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Vehículo no encontrado"));
 

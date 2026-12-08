@@ -13,7 +13,7 @@ public class CorsConfig implements WebMvcConfigurer {
         // y soportar preflight requests (OPTIONS) y credenciales para el frontend web y app móvil.
         registry.addMapping("/api/**")
                 .allowedOriginPatterns("http://localhost:*", "http://127.0.0.1:*")
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(true);
     }
