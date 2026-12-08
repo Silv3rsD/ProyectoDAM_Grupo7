@@ -21,6 +21,10 @@
             android:exported="false"
             android:label="@string/title_activity_login"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".VehicleRequestActivity"
+            android:exported="false"
+            android:label="@string/request_title" />
     </application>
 
 </manifest>

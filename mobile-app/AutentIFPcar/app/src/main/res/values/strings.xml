@@ -44,7 +44,6 @@
     <string name="login_password_required">Introduce tu contraseña.</string>
     <string name="login_pending_api">Formulario correcto. Conexión con el servidor pendiente.</string>
 
-
     <!-- RESULTADOS DE AUTENTICACIÓN -->
     <string name="login_loading">Comprobando credenciales…</string>
     <string name="login_success">Inicio de sesión correcto. Rol: %1$s</string>
@@ -54,4 +53,63 @@
     <string name="login_server_error">Error del servidor al iniciar sesión.</string>
     <string name="login_connection_error">No se puede conectar con el servidor.</string>
     <string name="login_invalid_response">El servidor ha devuelto una respuesta incompleta.</string>
+
+    <!-- GESTIÓN DE SESIÓN -->
+    <string name="session_not_logged_in">No has iniciado sesión.</string>
+    <string name="session_checking">Comprobando tu sesión…</string>
+    <string name="session_active">Sesión iniciada como %1$s. Rol: %2$s.</string>
+    <string name="session_logout">Cerrar sesión</string>
+    <string name="session_logged_out">Sesión cerrada correctamente.</string>
+    <string name="session_expired">Tu sesión ha caducado. Inicia sesión de nuevo.</string>
+    <string name="session_check_failed">No se ha podido comprobar la sesión con el servidor. Comprueba la conexión.</string>
+
+
+    <!-- SOLICITUD DE VEHÍCULOS -->
+    <string name="request_title">Solicitar publicación de vehículo</string>
+    <string name="request_description">Introduce los datos del vehículo para preparar su solicitud de publicación.</string>
+
+    <string name="request_plate_hint">Matrícula</string>
+    <string name="request_vin_hint">Número de bastidor (17 caracteres)</string>
+    <string name="request_brand_hint">Marca</string>
+    <string name="request_model_hint">Modelo</string>
+    <string name="request_year_hint">Año de fabricación</string>
+    <string name="request_mileage_hint">Kilometraje actual</string>
+    <string name="request_notes_hint">Observaciones (opcional)</string>
+
+    <string name="request_review_button">Revisar datos</string>
+    <string name="request_review_title">Resumen del vehículo</string>
+    <string name="request_not_sent">Pulsa Revisar datos para comprobar la información y enviar la solicitud.</string>
+
+    <string name="request_vin_invalid">Introduce un bastidor válido de 17 caracteres.</string>
+    <string name="request_brand_required">Introduce la marca del vehículo.</string>
+    <string name="request_model_required">Introduce el modelo del vehículo.</string>
+    <string name="request_year_invalid">Introduce un año válido.</string>
+    <string name="request_mileage_invalid">Introduce un kilometraje válido.</string>
+    <string name="request_no_notes">Sin observaciones</string>
+
+    <string name="request_summary">Matrícula: %1$s\nBastidor: %2$s\nMarca: %3$s\nModelo: %4$s\nAño: %5$d\nKilometraje: %6$d km\nObservaciones: %7$s</string>
+
+    <!-- DOCUMENTACIÓN DE LA SOLICITUD -->
+    <string name="request_documents_title">Documentación del vehículo</string>
+    <string name="request_documents_description">Adjunta archivos PDF o imágenes JPG/PNG que ayuden a verificar la información del vehículo.</string>
+    <string name="request_attach_button">Seleccionar documentos</string>
+    <string name="request_no_documents">No hay documentos seleccionados.</string>
+    <string name="request_selected_count">Documentos seleccionados: %1$d</string>
+    <string name="request_remove_documents">Quitar todos los documentos</string>
+    <string name="request_document_unnamed">Documento sin nombre</string>
+    <string name="request_picker_unavailable">No se ha podido abrir el selector de archivos.</string>
+
+    <!-- ENVÍO OFICIAL DE VEHÍCULOS -->
+    <string name="official_send_notice">Se registrará el vehículo y después se adjuntarán los documentos. Los vehículos pendientes no se publican automáticamente.</string>
+    <string name="official_send_button">Enviar solicitud</string>
+    <string name="official_sending">Enviando…</string>
+    <string name="official_too_many">Se permiten como máximo 3 documentos de 5 MB cada uno.</string>
+    <string name="official_notes_not_supported">No disponibles en el backend actual</string>
+    <string name="official_success_title">Solicitud recibida</string>
+    <string name="official_success">VIN: %1$s\nEstado: %2$s\nDocumentos guardados: %3$d</string>
+    <string name="official_error_title">Error al enviar la solicitud</string>
+    <string name="official_partial">El vehículo con VIN %1$s sí se ha registrado. Documentos confirmados: %2$d de %3$d. No vuelvas a crear el vehículo.</string>
+    <string name="official_uncertain">No se puede confirmar si el vehículo se registró. Comprueba el VIN en el backend antes de volver a intentarlo.</string>
+    <string name="official_retry_allowed">Revisa los datos y vuelve a intentarlo.</string>
+
 </resources>
