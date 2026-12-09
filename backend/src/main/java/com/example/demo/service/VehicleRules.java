@@ -19,7 +19,7 @@ public final class VehicleRules {
 	}
 
 	public static String normalizePlate(String plate) {
-		return plate == null ? "" : plate.trim().toUpperCase(Locale.ROOT);
+		return plate == null ? "" : plate.replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
 	}
 
 	/** El año no puede ser posterior al año que viene. */
