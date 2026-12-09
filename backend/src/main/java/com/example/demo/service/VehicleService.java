@@ -22,7 +22,7 @@ public class VehicleService {
     }
 
     public VehicleResponse findPublicByPlate(String raw) {
-        String plate = raw == null ? "" : raw.trim().toUpperCase();
+        String plate = VehicleRules.normalizePlate(raw);
 
         if (!PLATE.matcher(plate).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Matrícula inválida");
