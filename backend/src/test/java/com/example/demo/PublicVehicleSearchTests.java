@@ -49,6 +49,11 @@ public class PublicVehicleSearchTests extends ApiTestBase {
     }
 
     @Test
+    public void matriculaConEspacios_seNormaliza() throws Exception {
+        mvc.perform(get("/api/public/vehicles/plate/{plate}", "TST 0001")).andExpect(status().isOk());
+    }
+
+    @Test
     public void vehiculoPendiente_noEsVisible() throws Exception {
         mvc.perform(get("/api/public/vehicles/plate/TST0002")).andExpect(status().isNotFound());
     }
