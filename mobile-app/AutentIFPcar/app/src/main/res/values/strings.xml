@@ -112,4 +112,10 @@
     <string name="official_uncertain">No se puede confirmar si el vehículo se registró. Comprueba el VIN en el backend antes de volver a intentarlo.</string>
     <string name="official_retry_allowed">Revisa los datos y vuelve a intentarlo.</string>
 
+    <!-- ADMINISTRACIÓN -->
+    <string name="admin_title">Panel de administración</string>
+    <string name="admin_button">Administración</string>
+    <string name="admin_users_tab">Gestión de usuarios</string>
+    <string name="admin_changes_tab">Validar cambios</string>
+
 </resources>

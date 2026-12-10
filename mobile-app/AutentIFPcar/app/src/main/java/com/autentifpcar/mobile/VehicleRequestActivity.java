@@ -516,7 +516,7 @@ public class VehicleRequestActivity extends ComponentActivity {
                             uncertain,
                             documents.size()
                     );
-                    
+
                 } catch (IOException error) {
 
                     showSendError(

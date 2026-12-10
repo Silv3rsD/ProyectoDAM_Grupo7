@@ -32,14 +32,12 @@ public class MainActivity extends Activity {
     private LinearLayout historySection;
     private LinearLayout historyList;
     private TextView historyStatus;
-
     private VehicleApi vehicleApi;
-
     private Button openLoginButton;
     private TextView sessionStatus;
     private AuthApi authApi;
-
     private Button requestVehicleButton;
+    private Button adminButton;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -76,6 +74,7 @@ public class MainActivity extends Activity {
                     session.logout();
 
                     requestVehicleButton.setVisibility(View.GONE);
+                    adminButton.setVisibility(View.GONE);
 
                     openLoginButton.setText(R.string.login_button_text);
                     sessionStatus.setText(R.string.session_logged_out);
@@ -109,6 +108,30 @@ public class MainActivity extends Activity {
                 startActivity(intent);
             }
         });
+
+        adminButton = findViewById(R.id.admin_button);
+
+        adminButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+
+                SessionManager session =
+                        SessionManager.getInstance();
+
+                if (!session.isLoggedIn()
+                        || !"ADMIN".equals(session.getRole())) {
+                    return;
+                }
+
+                Intent intent = new Intent(
+                        MainActivity.this,
+                        AdminActivity.class
+                );
+
+                startActivity(intent);
+            }
+        });
     }
 
 
@@ -123,6 +146,8 @@ public class MainActivity extends Activity {
     private void refreshSession() {
 
         final String token = SessionManager.getInstance().getToken();
+
+        adminButton.setVisibility(View.GONE);
 
         //requestVehicleButton.setVisibility(View.GONE);
 
@@ -171,13 +196,13 @@ public class MainActivity extends Activity {
 
                             String role = SessionManager.getInstance().getRole();
 
-                            sessionStatus.setText(
-                                    getString(
+                            adminButton.setVisibility( "ADMIN".equals(role) ? View.VISIBLE : View.GONE);
+
+                            sessionStatus.setText( getString(
                                             R.string.session_active,
                                             username,
                                             role
-                                    )
-                            );
+                                    ));
                         }
                     });
 
