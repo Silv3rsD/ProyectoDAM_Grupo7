@@ -21,27 +21,29 @@
             android:exported="false"
             android:label="@string/title_activity_login"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".VehicleRequestActivity"
             android:exported="false"
             android:label="@string/request_title" />
+
+        <activity
+            android:name=".AdminActivity"
+            android:exported="false"
+            android:label="@string/admin_title" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.adminfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/admin_file_paths" />
+
+        </provider>
+
     </application>
-
-    <activity
-        android:name=".AdminActivity"
-        android:exported="false"
-        android:label="@string/admin_title" />
-
-    <provider
-        android:name="androidx.core.content.FileProvider"
-        android:authorities="${applicationId}.adminfiles"
-        android:exported="false"
-        android:grantUriPermissions="true">
-
-        <meta-data
-            android:name="android.support.FILE_PROVIDER_PATHS"
-            android:resource="@xml/admin_file_paths" />
-
-    </provider>
 
 </manifest>
