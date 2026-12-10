@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <div>
+            <img src="images/logo_horizontal.png" class="logo" alt="Logo AutentIFPcar">
+        </div>
+        <nav class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="soporte.html">Soporte</a>
+        </nav>
+    </header>
+    <main>
+        <div>
+            <div class="admin-tabs" role="tablist" aria-label="Secciones del panel de administración">
+                <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="usuarios">Gestión de usuarios</button>
+                <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="cambios">Validar cambios</button>
+            </div>
+            <div id="adminContent" class="card card-blue" role="tabpanel" aria-live="polite"></div>
+            <div id="statusMessage" class="status-message" aria-live="polite"></div>
+        </div>
+    </main>
+    <script src="app.js" defer></script>
+</body>
+</html>
