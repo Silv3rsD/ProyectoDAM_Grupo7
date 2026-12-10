@@ -261,7 +261,7 @@ public class AdminActivity extends Activity {
 
         Button button = new Button(this);
         button.setText(label);
-        button.setTextAllCaps(false);
+        button.setAllCaps(false);
 
         button.setOnClickListener(new View.OnClickListener() {
 
@@ -380,7 +380,7 @@ public class AdminActivity extends Activity {
                         )
                 );
 
-                open.setTextAllCaps(false);
+                open.setAllCaps(false);
 
                 open.setOnClickListener(
                         new View.OnClickListener() {
