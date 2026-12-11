@@ -84,6 +84,16 @@
                 android:textColor="@color/text_on_dark"
                 android:visibility="gone" />
 
+            <!-- ACCESO EXCLUSIVO PARA ADMINISTRADORES -->
+            <Button
+                android:id="@+id/admin_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/admin_button"
+                android:backgroundTint="@color/primary_blue"
+                android:textColor="@color/text_on_dark"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_width="match_parent"

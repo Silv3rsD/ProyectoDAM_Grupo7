@@ -30,4 +30,34 @@ public class MainActivityValidationTest {
                 MainActivity.isValidPlate("1234/ABC")
         );
     }
+
+    @Test
+    public void normalizaMatriculaConEspaciosIntermedios() {
+        String resultado = MainActivity.normalizePlate(
+                " 12 34 abc "
+        );
+
+        assertEquals("1234ABC", resultado);
+    }
+
+    @Test
+    public void normalizaMatriculaConTabuladores() {
+        String resultado = MainActivity.normalizePlate(
+                "\t1234\tABC\n"
+        );
+
+        assertEquals("1234ABC", resultado);
+    }
+
+    @Test
+    public void rechazaMatriculaDemasiadoCorta() {
+        assertFalse(MainActivity.isValidPlate("ABC"));
+    }
+
+    @Test
+    public void rechazaCaracteresEspeciales() {
+        assertFalse(MainActivity.isValidPlate("1234/ABC"));
+        assertFalse(MainActivity.isValidPlate("1234 ABC"));
+    }
+
 }
