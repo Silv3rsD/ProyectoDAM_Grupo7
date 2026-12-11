@@ -7,6 +7,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import com.autentifpcar.mobile.api.AuthApi;
+
 import org.json.JSONException;
 
 import java.io.IOException;

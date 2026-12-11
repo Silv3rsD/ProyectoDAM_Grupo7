@@ -1,4 +1,6 @@
-package com.autentifpcar.mobile;
+package com.autentifpcar.mobile.api;
+
+import com.autentifpcar.mobile.Vehicle;
 
 import org.json.JSONException;
 import org.json.JSONObject;
