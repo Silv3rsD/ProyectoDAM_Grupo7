@@ -1,3 +1,4 @@
+
 package com.example.demo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,7 +25,7 @@ public class AuthFlowTests extends ApiTestBase {
     public void registroIndividual_creaCuentaActivaConHashBCrypt() throws Exception {
         postJson("/api/auth/register", registerJson("junit_ind1")).andExpect(status().isCreated());
 
-        User user = users.findByUsername("junit_ind1").orElseThrow();
+        User user = users.findByUsernameOrEmail("junit_ind1", "junit_ind1").orElseThrow();
         assertEquals(Role.INDIVIDUAL, user.getRole());
         assertEquals(AccountStatus.ACTIVE, user.getAccountStatus());
         assertNotEquals(PASS, user.getPasswordHash());
@@ -37,7 +38,8 @@ public class AuthFlowTests extends ApiTestBase {
                 + "\",\"role\":\"ADMIN\"}";
         postJson("/api/auth/register", json).andExpect(status().isCreated());
 
-        assertEquals(Role.INDIVIDUAL, users.findByUsername("junit_ind2").orElseThrow().getRole());
+        assertEquals(Role.INDIVIDUAL,
+                users.findByUsernameOrEmail("junit_ind2", "junit_ind2").orElseThrow().getRole());
     }
 
     @Test
@@ -52,14 +54,14 @@ public class AuthFlowTests extends ApiTestBase {
         String json = "{\"username\":\"junit_mail2\",\"email\":\"junit_mail1@test.local\",\"password\":\"" + PASS
                 + "\"}";
         postJson("/api/auth/register", json).andExpect(status().isConflict());
-        assertTrue(users.findByUsername("junit_mail2").isEmpty());
+        assertTrue(users.findByUsernameOrEmail("junit_mail2", "junit_mail2").isEmpty());
     }
 
     @Test
     public void registro_passwordCorta_devuelve400() throws Exception {
         String json = "{\"username\":\"junit_corta\",\"email\":\"junit_corta@test.local\",\"password\":\"corta\"}";
         postJson("/api/auth/register", json).andExpect(status().isBadRequest());
-        assertTrue(users.findByUsername("junit_corta").isEmpty());
+        assertTrue(users.findByUsernameOrEmail("junit_corta", "junit_corta").isEmpty());
     }
 
     @Test
@@ -113,5 +115,25 @@ public class AuthFlowTests extends ApiTestBase {
     public void verificacionDeCorreo_yaNoExiste() throws Exception {
         mvc.perform(get("/api/auth/verify").param("token", "cualquiera"))
                 .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    public void login_conUsername_devuelveToken() throws Exception {
+        postJson("/api/auth/register", registerJson("junit_userlogin"))
+                .andExpect(status().isCreated());
+
+        String token = loginToken("junit_userlogin", PASS);
+
+        assertTrue(token.length() > 20);
+    }
+
+    @Test
+    public void login_conEmail_devuelveToken() throws Exception {
+        postJson("/api/auth/register", registerJson("junit_emaillogin"))
+                .andExpect(status().isCreated());
+
+        String token = loginToken("junit_emaillogin@test.local", PASS);
+
+        assertTrue(token.length() > 20);
     }
 }

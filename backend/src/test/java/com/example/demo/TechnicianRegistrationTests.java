@@ -1,3 +1,4 @@
+
 package com.example.demo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ public class TechnicianRegistrationTests extends ApiTestBase {
     public void registroValido_creaTecnicoPendienteConPerfilYDocumento() throws Exception {
         registerTechnician("junit_tec1", pdf("acreditacion.pdf")).andExpect(status().isCreated());
 
-        User user = users.findByUsername("junit_tec1").orElseThrow();
+        User user = users.findByUsernameOrEmail("junit_tec1", "junit_tec1").orElseThrow();
         assertEquals(Role.TECHNICIAN, user.getRole());
         assertEquals(AccountStatus.PENDING, user.getAccountStatus());
 
@@ -36,7 +37,7 @@ public class TechnicianRegistrationTests extends ApiTestBase {
 
         registerTechnician("junit_tec2", txt).andExpect(status().isBadRequest());
 
-        assertTrue(users.findByUsername("junit_tec2").isEmpty());
+        assertTrue(users.findByUsernameOrEmail("junit_tec2", "junit_tec2").isEmpty());
     }
 
     @Test
@@ -46,7 +47,7 @@ public class TechnicianRegistrationTests extends ApiTestBase {
 
         registerTechnician("junit_tec3", falso).andExpect(status().isBadRequest());
 
-        assertTrue(users.findByUsername("junit_tec3").isEmpty());
+        assertTrue(users.findByUsernameOrEmail("junit_tec3", "junit_tec3").isEmpty());
     }
 
     @Test
@@ -56,7 +57,7 @@ public class TechnicianRegistrationTests extends ApiTestBase {
 
         registerTechnician("junit_tec4", grande).andExpect(status().is(413));
 
-        assertTrue(users.findByUsername("junit_tec4").isEmpty());
+        assertTrue(users.findByUsernameOrEmail("junit_tec4", "junit_tec4").isEmpty());
     }
 
     @Test
@@ -65,14 +66,14 @@ public class TechnicianRegistrationTests extends ApiTestBase {
 
         registerTechnician("junit_tec5", vacio).andExpect(status().isBadRequest());
 
-        assertTrue(users.findByUsername("junit_tec5").isEmpty());
+        assertTrue(users.findByUsernameOrEmail("junit_tec5", "junit_tec5").isEmpty());
     }
 
     @Test
     public void registro_sinDocumentos_devuelve400() throws Exception {
         registerTechnician("junit_tec6").andExpect(status().isBadRequest());
 
-        assertTrue(users.findByUsername("junit_tec6").isEmpty());
+        assertTrue(users.findByUsernameOrEmail("junit_tec6", "junit_tec6").isEmpty());
     }
 
     @Test

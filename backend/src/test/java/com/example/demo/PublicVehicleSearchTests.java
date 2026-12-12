@@ -47,7 +47,7 @@ public class PublicVehicleSearchTests extends ApiTestBase {
     public void matriculaEnMinusculas_seNormaliza() throws Exception {
         mvc.perform(get("/api/public/vehicles/plate/tst0001")).andExpect(status().isOk());
     }
-
+    
     @Test
     public void matriculaConEspacios_seNormaliza() throws Exception {
         mvc.perform(get("/api/public/vehicles/plate/{plate}", "TST 0001")).andExpect(status().isOk());

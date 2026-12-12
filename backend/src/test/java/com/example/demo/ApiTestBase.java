@@ -1,3 +1,4 @@
+
 package com.example.demo;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -64,10 +65,13 @@ public abstract class ApiTestBase {
 
     @Autowired
     protected WebApplicationContext context;
+
     @Autowired
     protected DataSource dataSource;
+
     @Autowired
     protected UserRepository users;
+
     @Autowired
     protected PasswordEncoder passwordEncoder;
 
@@ -116,6 +120,7 @@ public abstract class ApiTestBase {
         String body = postJson("/api/auth/login",
                 "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}")
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
         Matcher m = Pattern.compile("\"token\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
         if (!m.find()) {
             throw new AssertionError("La respuesta de login no contiene token: " + body);
@@ -137,15 +142,18 @@ public abstract class ApiTestBase {
         String json = "{\"username\":\"" + username + "\",\"email\":\"" + username + "@test.local\","
                 + "\"password\":\"" + PASS + "\",\"workshopName\":\"Taller Test\","
                 + "\"accreditationNumber\":\"ACR-TEST\"}";
+
         MockMultipartHttpServletRequestBuilder request = multipart("/api/auth/register/technician")
                 .file(new MockMultipartFile("data", "", MediaType.APPLICATION_JSON_VALUE, json.getBytes(UTF_8)));
+
         for (MockMultipartFile document : documents) {
             request.file(document);
         }
+
         return mvc.perform(request);
     }
 
     protected Long userId(String username) {
-        return users.findByUsername(username).orElseThrow().getId();
+        return users.findByUsernameOrEmail(username, username).orElseThrow().getId();
     }
 }

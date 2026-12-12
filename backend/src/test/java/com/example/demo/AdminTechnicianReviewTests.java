@@ -1,3 +1,4 @@
+
 package com.example.demo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -124,7 +125,7 @@ public class AdminTechnicianReviewTests extends ApiTestBase {
         mvc.perform(post("/api/admin/users/admins").header("Authorization", bearer(adminToken))
                 .contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isCreated());
 
-        User created = users.findByUsername("junit_admin2").orElseThrow();
+        User created = users.findByUsernameOrEmail("junit_admin2", "junit_admin2").orElseThrow();
         assertEquals(Role.ADMIN, created.getRole());
         assertEquals(AccountStatus.ACTIVE, created.getAccountStatus());
     }
@@ -139,6 +140,6 @@ public class AdminTechnicianReviewTests extends ApiTestBase {
         mvc.perform(post("/api/admin/users/admins").header("Authorization", bearer(token))
                 .contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isForbidden());
 
-        assertTrue(users.findByUsername("junit_admin3").isEmpty());
+        assertTrue(users.findByUsernameOrEmail("junit_admin3", "junit_admin3").isEmpty());
     }
 }

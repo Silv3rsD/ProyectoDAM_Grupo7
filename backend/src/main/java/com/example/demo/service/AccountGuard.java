@@ -1,3 +1,4 @@
+
 package com.example.demo.service;
 
 import org.springframework.http.HttpStatus;
@@ -16,28 +17,34 @@ import com.example.demo.repository.UserRepository;
 @Component
 public class AccountGuard {
 
-	private final UserRepository users;
+    private final UserRepository users;
 
-	public AccountGuard(UserRepository users) {
-		this.users = users;
-	}
+    public AccountGuard(UserRepository users) {
+        this.users = users;
+    }
 
-	/** Usuario existente, habilitado y ACTIVE. */
-	public User requireActive(String username) {
-		User user = users.findByUsername(username)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-		if (!user.isEnabled() || user.getAccountStatus() != AccountStatus.ACTIVE) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cuenta no activa");
-		}
-		return user;
-	}
+    /** Usuario existente, habilitado y ACTIVE. */
+    public User requireActive(String username) {
 
-	/** Usuario ACTIVE con rol ADMIN. */
-	public User requireAdmin(String username) {
-		User user = requireActive(username);
-		if (user.getRole() != Role.ADMIN) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Se requiere rol de administrador");
-		}
-		return user;
-	}
+        User user = users.findByUsernameOrEmail(username, username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+
+        if (!user.isEnabled() || user.getAccountStatus() != AccountStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cuenta no activa");
+        }
+
+        return user;
+    }
+
+    /** Usuario ACTIVE con rol ADMIN. */
+    public User requireAdmin(String username) {
+
+        User user = requireActive(username);
+
+        if (user.getRole() != Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Se requiere rol de administrador");
+        }
+
+        return user;
+    }
 }

@@ -15,7 +15,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	 * Este método hace:
 	 * SELECT * FROM users WHERE username = ?
 	 */
-    Optional<User> findByUsername(String username);
+	Optional<User> findByUsernameOrEmail(String username, String email);
 
     boolean existsByUsername(String username);
 

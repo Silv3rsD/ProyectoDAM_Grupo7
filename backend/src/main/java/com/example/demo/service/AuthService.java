@@ -66,29 +66,48 @@ public class AuthService {
 	}
 
 	public LoginResponse login(LoginRequest req) {
-		User user = users.findByUsername(req.username().trim())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas"));
 
-		if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
-			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas");
-		}
-		if (!user.isEnabled()) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cuenta deshabilitada");
-		}
-		if (user.getAccountStatus() == AccountStatus.PENDING) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cuenta pendiente de aprobación");
-		}
-		if (user.getAccountStatus() == AccountStatus.REJECTED) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cuenta rechazada");
-		}
+	    String login = req.username().trim();
 
-		return new LoginResponse(jwtService.generate(user), user.getRole().name());
+	    User user = users.findByUsernameOrEmail(login, login)
+	            .orElseThrow(() -> new ResponseStatusException(
+	                    HttpStatus.UNAUTHORIZED, "Credenciales incorrectas"));
+
+	    if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
+	        throw new ResponseStatusException(
+	                HttpStatus.UNAUTHORIZED, "Credenciales incorrectas");
+	    }
+
+	    if (!user.isEnabled()) {
+	        throw new ResponseStatusException(
+	                HttpStatus.FORBIDDEN, "Cuenta deshabilitada");
+	    }
+
+	    if (user.getAccountStatus() == AccountStatus.PENDING) {
+	        throw new ResponseStatusException(
+	                HttpStatus.FORBIDDEN, "Cuenta pendiente de aprobación");
+	    }
+
+	    if (user.getAccountStatus() == AccountStatus.REJECTED) {
+	        throw new ResponseStatusException(
+	                HttpStatus.FORBIDDEN, "Cuenta rechazada");
+	    }
+
+	    return new LoginResponse(
+	            jwtService.generate(user),
+	            user.getRole().name()
+	    );
 	}
 
 	public MeResponse me(String username) {
-		User user = users.findByUsername(username)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-		return new MeResponse(user.getUsername(), user.getEmail(), user.getRole().name(),
-				user.getAccountStatus().name());
+	    User user = users.findByUsernameOrEmail(username, username)
+	            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+
+	    return new MeResponse(
+	            user.getUsername(),
+	            user.getEmail(),
+	            user.getRole().name(),
+	            user.getAccountStatus().name()
+	    );
 	}
 }
