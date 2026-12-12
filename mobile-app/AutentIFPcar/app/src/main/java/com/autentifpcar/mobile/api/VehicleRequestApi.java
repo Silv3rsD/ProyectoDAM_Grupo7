@@ -1,4 +1,4 @@
-package com.autentifpcar.mobile;
+package com.autentifpcar.mobile.api;
 
 import android.content.ContentResolver;
 import android.database.Cursor;

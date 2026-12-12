@@ -2,6 +2,8 @@ package com.autentifpcar.mobile;
 
 import static org.junit.Assert.*;
 
+import com.autentifpcar.mobile.api.VehicleApi;
+
 import org.json.JSONException;
 import org.junit.After;
 import org.junit.Before;

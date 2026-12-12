@@ -19,7 +19,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import android.content.Intent;
-import android.view.View;
+
+import com.autentifpcar.mobile.api.AuthApi;
+import com.autentifpcar.mobile.api.VehicleApi;
 
 public class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();

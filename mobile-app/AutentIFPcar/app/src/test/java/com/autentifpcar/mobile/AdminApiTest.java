@@ -2,6 +2,8 @@ package com.autentifpcar.mobile;
 
 import static org.junit.Assert.*;
 
+import com.autentifpcar.mobile.api.AdminApi;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;

@@ -25,6 +25,8 @@ import java.util.List;
 
 import android.content.DialogInterface;
 
+import com.autentifpcar.mobile.api.VehicleRequestApi;
+
 import org.json.JSONException;
 
 import java.io.IOException;
