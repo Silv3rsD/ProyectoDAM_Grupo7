@@ -44,12 +44,11 @@ header {
 
 /*CONTENEDOR PRINCIPAL Y TARJETAS BASE*/
 main {
+    margin: 20px auto;
+    max-width: 1500px;
     margin-top: 50px;
     padding: 20px;
-    /*overflow-y: auto;
-    justify-content: center;*/
-    display: flex;
-    align-items: center;
+    display: block;
 }
 
 .card {
@@ -81,7 +80,7 @@ main {
     line-height: 1.4;
 }
 
-.card a {
+.card-blue a {
     color: #ffeb3b;
     font-weight: bold;
 }
@@ -292,6 +291,7 @@ main {
     gap: 6px;
     width: 100%;
     max-width: 420px;
+    margin-left: 24px;
 }
 
 .admin-tab {
@@ -308,4 +308,28 @@ main {
 .admin-tab.is-active {
     background-color: #1A2B83;
     color: #ffffff;
+}
+
+.admin-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.btn-decision {
+    background-color: #7f8c8d;
+    color: black;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 10px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 8px;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn-decision:hover {
+    background-color: yellow;
 }

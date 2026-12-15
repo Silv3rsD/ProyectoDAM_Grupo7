@@ -146,13 +146,57 @@ function initIndexPage() {
     }
 }
 
+function getVehicleVinFromDto(dto) {
+    return (dto?.vin || dto?.vinNumber || dto?.bastidor || '').trim().toUpperCase();
+}
+
+async function loadVehicleSummary(plate) {
+    const res = await fetch(`${API_BASE_URL}/public/vehicles/plate/${encodeURIComponent(plate)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const dto = await res.json();
+
+    const finalPlate = (dto.licensePlate || plate).trim().toUpperCase();
+    const vin = getVehicleVinFromDto(dto);
+
+    sessionStorage.setItem('selectedPlate', finalPlate);
+    if (vin) {
+        sessionStorage.setItem('selectedVin', vin);
+    }
+
+    const resPlate = document.getElementById('res-plate');
+    const brandEl = document.getElementById('res-brand');
+    const modelEl = document.getElementById('res-model');
+    const kmEl = document.getElementById('res-km');
+    const yearEl = document.getElementById('res-year');
+
+    if (resPlate) resPlate.textContent = finalPlate;
+    if (brandEl) brandEl.textContent = dto.brand || '---';
+    if (modelEl) modelEl.textContent = dto.model || '---';
+    if (kmEl) {
+        kmEl.textContent = (dto.currentMileage !== null && dto.currentMileage !== undefined)
+            ? `${dto.currentMileage} km`
+            : '---';
+    }
+    if (yearEl) yearEl.textContent = dto.manufacturingYear || '---';
+
+    return { dto, finalPlate, vin };
+}
+
+function buildMaintenanceUrl(plate, vin) {
+    const query = new URLSearchParams();
+    if (plate) query.set('plate', plate);
+    if (vin) query.set('vin', vin);
+    const qs = query.toString();
+    return qs ? `registro_mantenimiento.html?${qs}` : 'registro_mantenimiento.html';
+}
+
 function initFichaPage() {
     const resPlate = document.getElementById('res-plate');
     if (!resPlate) return;
 
     const statusMessage = document.getElementById('statusMessage');
     const urlParams = new URLSearchParams(window.location.search);
-    const plate = (urlParams.get('plate') || '').trim().toUpperCase();
+    const plate = (urlParams.get('plate') || sessionStorage.getItem('selectedPlate') || '').trim().toUpperCase();
 
     if (!plate) {
         if (statusMessage) statusMessage.textContent = 'No se ha indicado ninguna matrícula.';
@@ -166,29 +210,8 @@ function initFichaPage() {
 
     if (statusMessage) statusMessage.textContent = 'Cargando ficha...';
 
-    fetch(`${API_BASE_URL}/public/vehicles/plate/${encodeURIComponent(plate)}`)
-        .then(res => {
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return res.json();
-        })
-        .then(dto => {
-            const finalPlate = dto.licensePlate || plate;
-            resPlate.textContent = finalPlate;
-
-            const brandEl = document.getElementById('res-brand');
-            const modelEl = document.getElementById('res-model');
-            const kmEl = document.getElementById('res-km');
-            const yearEl = document.getElementById('res-year');
-
-            if (brandEl) brandEl.textContent = dto.brand || '---';
-            if (modelEl) modelEl.textContent = dto.model || '---';
-            if (kmEl) {
-                kmEl.textContent = (dto.currentMileage !== null && dto.currentMileage !== undefined)
-                    ? `${dto.currentMileage} km`
-                    : '---';
-            }
-            if (yearEl) yearEl.textContent = dto.manufacturingYear || '---';
-
+    loadVehicleSummary(plate)
+        .then(({ finalPlate }) => {
             if (linkaHistorial) {
                 linkaHistorial.href = `historial.html?plate=${encodeURIComponent(finalPlate)}`;
             }
@@ -209,27 +232,20 @@ function initHistorialPage() {
     if (!historyList) return;
 
     const urlParams = new URLSearchParams(window.location.search);
-    const plate = (urlParams.get('plate') || '').trim().toUpperCase();
-    const vin = (urlParams.get('vin') || sessionStorage.getItem('selectedVin') || '').trim().toUpperCase();
+    const plate = (urlParams.get('plate') || sessionStorage.getItem('selectedPlate') || '').trim().toUpperCase();
+    let vin = (urlParams.get('vin') || sessionStorage.getItem('selectedVin') || '').trim().toUpperCase();
 
     const token = getAuthToken();
     const role = getUserRole();
     const addContainer = document.getElementById('addMaintenanceContainer');
+    let addBtn = document.getElementById('addMaintenanceBtn');
 
-    if (token && (role.includes('TECHNICIAN') || role.includes('ADMIN')) && addContainer && !document.getElementById('addMaintenanceBtn')) {
-        const addBtn = document.createElement('a');
+if (token && (role.includes('TECHNICIAN') || role.includes('ADMIN')) && addContainer && !addBtn) {
+        addBtn = document.createElement('a');
         addBtn.id = 'addMaintenanceBtn';
         addBtn.className = 'btn btn-green';
         addBtn.textContent = 'Añadir mantenimiento';
-
-        const query = new URLSearchParams();
-        if (plate) query.set('plate', plate);
-        if (vin) query.set('vin', vin);
-        const queryString = query.toString();
-
-        addBtn.href = plate
-            ? `registro_mantenimiento.html?${queryString}`
-            : 'registro_mantenimiento.html';
+        addBtn.href = buildMaintenanceUrl(plate, vin);
         addContainer.appendChild(addBtn);
     }
 
@@ -237,6 +253,19 @@ function initHistorialPage() {
         historyList.innerHTML = '<p>No se ha indicado ninguna matrícula.</p>';
         return;
     }
+
+    loadVehicleSummary(plate)
+        .then(({ vin: fetchedVin }) => {
+            if (fetchedVin) {
+                vin = fetchedVin;
+                if (addBtn) {
+                    addBtn.href = buildMaintenanceUrl(plate, vin);
+                }
+            }
+        })
+        .catch(() => {
+            // Si falla la ficha, el historial puede seguir intentando cargarse
+        });
 
     historyList.innerHTML = '<p>Cargando historial...</p>';
 
@@ -274,7 +303,7 @@ function initHistorialPage() {
 
                 return `
                     <div class="list-item">
-                        <p class="history-title">${title} <small>(${item._category})</small></p>
+                        <p class="history-title">${title} (${item._category})</p>
                         <p class="history-details">${subtitle} <span>${dateVal}</span></p>
                         <p class="history-description">${descVal}</p>
                     </div>
@@ -649,8 +678,71 @@ function checkPendingVehicleNotice() {
     sessionStorage.removeItem('pendingVehicleNotice');
     alert(notice);
 }
+//BORRAR ESTA FUNCIÓN EN CUANTO TENGAMOS EL ENDPOINT DE LISTAR VEHÍCULOS HECHO//
+async function getSimulatedApprovedUserVehicles(me) {
+    // Simulación temporal hasta crear el endpoint en backend (ej. GET /vehicles/mine?status=APPROVED)
+    // Si devuelves [] o cambias el array de prueba, verás ambos comportamientos.
+    const currentUserId = me?.id ?? me?.userId ?? null;
+    if (!currentUserId) return [];
 
- async function initProfilePage() {
+    const mockVehicles = [
+        {
+            vin: 'VF1RFD00012345678',
+            licensePlate: '1234ABC',
+            brand: 'Renault',
+            model: 'Clio',
+            manufacturingYear: 2021,
+            currentMileage: 48500,
+            createdBy: currentUserId,
+            reviewStatus: 'APPROVED'
+        }
+    ];
+
+    return mockVehicles.filter(
+        (v) => v.createdBy === currentUserId && v.reviewStatus === 'APPROVED'
+    );
+}
+function renderApprovedVehiclesList(vehiclesListEl, vehicles) {
+    if (!vehiclesListEl) return;
+
+    const approvedVehicles = Array.isArray(vehicles)
+        ? vehicles.filter((v) => !v.reviewStatus || v.reviewStatus === 'APPROVED')
+        : [];
+
+    if (approvedVehicles.length === 0) {
+        vehiclesListEl.innerHTML = '<li>No tiene vehículos registrados</li>';
+        return;
+    }
+
+    vehiclesListEl.innerHTML = approvedVehicles.map((v) => {
+        const plate = (v.licensePlate || '').trim().toUpperCase();
+        const vin = (v.vin || '').trim().toUpperCase();
+        const title = [v.brand, v.model].filter(Boolean).join(' ') || plate || vin || 'Vehículo';
+        const kmText = (v.currentMileage !== null && v.currentMileage !== undefined)
+            ? `${v.currentMileage} km`
+            : null;
+
+        const details = [
+            plate ? `Matrícula: ${plate}` : null,
+            v.manufacturingYear ? `Año: ${v.manufacturingYear}` : null,
+            kmText ? `Km: ${kmText}` : null
+        ].filter(Boolean).join(' · ');
+
+        const fichaLink = plate
+            ? `<div><a href="ficha.html?plate=${encodeURIComponent(plate)}">Ver ficha</a></div>`
+            : '';
+
+        return `
+            <li class="list-item">
+                <strong>${title}</strong>
+                ${details ? `<div><small>${details}</small></div>` : ''}
+                ${fichaLink}
+            </li>
+        `;
+    }).join('');
+}
+
+async function initProfilePage() {
     const usernameEl = document.getElementById('perfilnomUsuario');
     const emailEl = document.getElementById('perfilEmail');
     const roleEl = document.getElementById('perfilRol');
@@ -711,10 +803,35 @@ function checkPendingVehicleNotice() {
 
         if (usernameEl) usernameEl.textContent = username || '---';
         if (emailEl) emailEl.textContent = email || '---';
+
+        //CUANDO TENGAMOS EL ENDPOINT SE BORRA ESTA FUNCION Y SE DESCOMENTA LA DE DEBAJO//
+        if (vehiclesListEl) {
+            const approvedVehicles = await getSimulatedApprovedUserVehicles(me);
+            renderApprovedVehiclesList(vehiclesListEl, approvedVehicles);
+        }
+        /*CUANDO TENGAMOS EL ENDOPOINT SE DESCOMENTA
+        if (vehiclesListEl) {
+            const vehiclesResponse = await fetch(`${API_BASE_URL}/vehicles/mine`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            if (!vehiclesResponse.ok) {
+                throw new Error(`Error HTTP ${vehiclesResponse.status}`);
+            }
+
+            const approvedVehicles = await vehiclesResponse.json();
+            renderApprovedVehiclesList(vehiclesListEl, approvedVehicles);
+        }*/
     } catch (error) {
         console.error('Error al cargar el perfil:', error);
         if (statusEl) {
             statusEl.textContent = 'No se pudieron actualizar los datos del perfil desde el servidor.';
+        }
+        if (vehiclesListEl) {
+            vehiclesListEl.innerHTML = '<li>No tiene vehículos registrados</li>';
         }
     }
 }
@@ -953,6 +1070,7 @@ function initRegisterPage() {
 
 function initAdminPage() {
     const adminContent = document.getElementById('adminContent');
+    const adminTabBody = document.getElementById('adminTabBody') || adminContent;
     const statusMessage = document.getElementById('statusMessage');
     const tabs = document.querySelectorAll('.admin-tab[data-tab]');
 
@@ -991,7 +1109,7 @@ function initAdminPage() {
     }
 
     async function loadUsuariosTab() {
-        adminContent.innerHTML = `
+        adminTabBody.innerHTML = `
             <h2 class="card-title">Gestión de usuarios</h2>
             <p>Cargando usuarios...</p>
         `;
@@ -1007,31 +1125,35 @@ function initAdminPage() {
 
             const tecnicos = await response.json();
 
-            const rowsHtml = Array.isArray(tecnicos) && tecnicos.length > 0
-                ? tecnicos.map((t) => {
+            const pendientesTecnicos = Array.isArray(tecnicos)
+                ? tecnicos.filter((t) => (t.accountStatus || '').toString().toUpperCase() === 'PENDING')
+                : [];
+
+            const rowsHtml = pendientesTecnicos.length > 0
+                ? pendientesTecnicos.map((t) => {
                     const id = t.userId ?? t.id ?? '';
                     const username = t.username || 'tecnico';
                     const workshop = t.workshopName ? ` · ${t.workshopName}` : '';
-                    const accreditation = t.accreditationNumber ? ` (${t.accreditationNumber})` : '';
                     const status = (t.accountStatus || '').toString().toUpperCase();
+
                     return `
                         <div class="admin-row" data-technician-id="${id}">
-                            <span>@${username}${workshop}${accreditation}${status ? ` — <strong>${status}</strong>` : ''}</span>
-                            <div class="admin-row-actions">
-                                <button type="button" class="btn-tech-decision" data-id="${id}" data-decision="APPROVED" title="Aprobar técnico">✓</button>
-                                <button type="button" class="btn-tech-decision" data-id="${id}" data-decision="REJECTED" title="Rechazar técnico">✗</button>
+                            <span><strong>@${username}</strong>${workshop}${status ? ` — ${status}` : ''}</span>
+                            <div>
+                                <button type="button" class="btn-decision" data-id="${id}" data-decision="APPROVED" title="Aprobar técnico">✓</button>
+                                <button type="button" class="btn-decision" data-id="${id}" data-decision="REJECTED" title="Rechazar técnico">✗</button>
                             </div>
                         </div>
                     `;
                 }).join('')
-                : '<p>No hay solicitudes de técnicos.</p>';
+                : '<p>No quedan usuarios pendientes por validar.</p>';
 
-            adminContent.innerHTML = `
+            adminTabBody.innerHTML = `
                 <h2 class="card-title">Gestión de usuarios</h2>
-                <div class="admin-list">${rowsHtml}</div>
+                <div class="list-item">${rowsHtml}</div>
             `;
         } catch (error) {
-            adminContent.innerHTML = `
+            adminTabBody.innerHTML = `
                 <h2 class="card-title">Gestión de usuarios</h2>
                 <p>No se pudieron cargar los usuarios.</p>
             `;
@@ -1040,7 +1162,7 @@ function initAdminPage() {
     }
 
     async function loadCambiosTab() {
-        adminContent.innerHTML = `
+        adminTabBody.innerHTML = `
             <h2 class="card-title"><u>Validar cambios</u></h2>
             <p>Cargando elementos pendientes de validación...</p>
         `;
@@ -1066,13 +1188,13 @@ function initAdminPage() {
                 vehicles.forEach((v) => {
                     const vin = v.vin || '';
                     const plate = v.licensePlate || vin;
-                    const autor = v.createdBy || 'usuario';
+                    const autor = v.createdBy || 'sin autor';
                     const marcaModelo = [v.brand, v.model].filter(Boolean).join(' ');
                     pendientes.push({
                         kind: 'vehicle',
                         id: vin,
                         autor,
-                        detalle: `Vehículo ${plate}${marcaModelo ? ` (${marcaModelo})` : ''} · VIN ${vin}`,
+                        detalle: `Vehículo ${plate}${marcaModelo ? ` (${marcaModelo})` : ''}`,
                         tipoLabel: 'VEHICLE'
                     });
                 });
@@ -1098,22 +1220,22 @@ function initAdminPage() {
             const rowsHtml = pendientes.length > 0
                 ? pendientes.map((item) => `
                     <div class="admin-row" data-kind="${item.kind}" data-type="${item.type || ''}" data-id="${item.id}">
-                        <span>@${item.autor}: ${item.detalle} (${item.tipoLabel})</span>
-                        <div class="admin-row-actions">
-                            <button type="button" class="btn-approve" data-kind="${item.kind}" data-type="${item.type || ''}" data-id="${item.id}" title="Aprobar">✓</button>
-                            <button type="button" class="btn-reject" data-kind="${item.kind}" data-type="${item.type || ''}" data-id="${item.id}" title="Rechazar">✗</button>
+                        <span><strong>@${item.autor}:</strong> ${item.detalle}</span>
+                        <div>
+                            <button type="button" class="btn-decision btn-approve" data-kind="${item.kind}" data-type="${item.type || ''}" data-id="${item.id}" title="Aprobar">✓</button>
+                            <button type="button" class="btn-decision btn-reject" data-kind="${item.kind}" data-type="${item.type || ''}" data-id="${item.id}" title="Rechazar">✗</button>
                         </div>
                     </div>
                 `).join('')
                 : '<p>No hay cambios pendientes de validar.</p>';
 
-            adminContent.innerHTML = `
+            adminTabBody.innerHTML = `
                 <h2 class="card-title">Validar cambios</h2>
-                <div class="admin-list">${rowsHtml}</div>
+                <div class="list-item">${rowsHtml}</div>
             `;
         } catch (error) {
-            adminContent.innerHTML = `
-                <h2 class="card-title"><u>Validar cambios</u></h2>
+            adminTabBody.innerHTML = `
+                <h2 class="card-title">Validar cambios</h2>
                 <p>No se pudieron cargar los cambios pendientes.</p>
             `;
             if (statusMessage) statusMessage.textContent = error.message;
@@ -1138,37 +1260,17 @@ function initAdminPage() {
     });
 
     adminContent.addEventListener('click', async (event) => {
-        const target = event.target.closest('button');
+        const target = event.target.closest('button.btn-decision');
         if (!target) return;
 
         try {
-            if (target.classList.contains('btn-tech-decision')) {
-                const id = target.dataset.id;
-                const decision = target.dataset.decision;
-                let note = null;
+            const kind = target.dataset.kind;
+            const id = target.dataset.id;
 
-                if (decision === 'REJECTED') {
-                    const motivo = prompt('Motivo del rechazo (obligatorio):');
-                    if (motivo === null) return;
-                    if (!motivo.trim()) {
-                        if (statusMessage) statusMessage.textContent = 'Debes indicar un motivo al rechazar.';
-                        return;
-                    }
-                    note = motivo.trim();
-                }
-
-                const res = await fetch(`${API_BASE_URL}/admin/technicians/${encodeURIComponent(id)}/decision`, {
-                    method: 'PATCH',
-                    headers: authHeaders,
-                    body: JSON.stringify({ decision, note })
-                });
-                if (!res.ok) throw new Error(`No se pudo procesar la decisión del técnico (${res.status})`);
-                await loadUsuariosTab();
-            } else if (target.classList.contains('btn-approve') || target.classList.contains('btn-reject')) {
-                const kind = target.dataset.kind;
-                const id = target.dataset.id;
+            //VALIDAR CAMBIOS//
+            if (kind === 'vehicle' || kind === 'record') {
                 const type = target.dataset.type;
-                const decision = target.classList.contains('btn-approve') ? 'APPROVED' : 'REJECTED';
+                const decision = target.dataset.decision || (target.classList.contains('btn-approve') ? 'APPROVED' : 'REJECTED');
                 let note = null;
 
                 if (decision === 'REJECTED') {
@@ -1192,7 +1294,31 @@ function initAdminPage() {
                 });
                 if (!res.ok) throw new Error(`No se pudo procesar la validación (${res.status})`);
                 await loadCambiosTab();
+                return;
             }
+
+            //GESTION DE USUARIOS
+            const decision = target.dataset.decision;
+            if (!decision) return;
+
+            let note = null;
+            if (decision === 'REJECTED') {
+                const motivo = prompt('Motivo del rechazo (obligatorio):');
+                if (motivo === null) return;
+                if (!motivo.trim()) {
+                    if (statusMessage) statusMessage.textContent = 'Debes indicar un motivo al rechazar.';
+                    return;
+                }
+                note = motivo.trim();
+            }
+
+            const res = await fetch(`${API_BASE_URL}/admin/technicians/${encodeURIComponent(id)}/decision`, {
+                method: 'PATCH',
+                headers: authHeaders,
+                body: JSON.stringify({ decision, note })
+            });
+            if (!res.ok) throw new Error(`No se pudo procesar la decisión del técnico (${res.status})`);
+            await loadUsuariosTab();
         } catch (error) {
             if (statusMessage) statusMessage.textContent = error.message;
         }
