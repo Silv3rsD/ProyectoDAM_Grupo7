@@ -34,9 +34,6 @@ public class User {
     @Column(name = "account_status", nullable = false)
     private AccountStatus accountStatus = AccountStatus.PENDING;
 
-    @Column(name = "email_verified", nullable = false)
-    private boolean emailVerified;
-
     @Column(nullable = false)
     private boolean enabled = true;
 
@@ -55,9 +52,7 @@ public class User {
     public String getPasswordHash() { return passwordHash; }
     public Role getRole() { return role; }
     public AccountStatus getAccountStatus() { return accountStatus; }
-    public boolean isEmailVerified() { return emailVerified; }
     public boolean isEnabled() { return enabled; }
 
-    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
     public void setAccountStatus(AccountStatus accountStatus) { this.accountStatus = accountStatus; }
 }

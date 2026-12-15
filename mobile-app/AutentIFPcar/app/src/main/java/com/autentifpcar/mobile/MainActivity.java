@@ -18,6 +18,11 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import android.content.Intent;
+
+import com.autentifpcar.mobile.api.AuthApi;
+import com.autentifpcar.mobile.api.VehicleApi;
+
 public class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private EditText plateInput;
@@ -29,8 +34,12 @@ public class MainActivity extends Activity {
     private LinearLayout historySection;
     private LinearLayout historyList;
     private TextView historyStatus;
-
     private VehicleApi vehicleApi;
+    private Button openLoginButton;
+    private TextView sessionStatus;
+    private AuthApi authApi;
+    private Button requestVehicleButton;
+    private Button adminButton;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -38,6 +47,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         vehicleApi = new VehicleApi(getString(R.string.api_base_url));
+        authApi = new AuthApi(getString(R.string.api_base_url));
 
         plateInput = findViewById(R.id.plate_input);
         searchButton = findViewById(R.id.search_button);
@@ -49,6 +59,224 @@ public class MainActivity extends Activity {
         historyList = findViewById(R.id.history_list);
         historyStatus = findViewById(R.id.history_status);
         searchButton.setOnClickListener(view -> search());
+
+        openLoginButton = findViewById(R.id.open_login_button);
+        sessionStatus = findViewById(R.id.session_status);
+
+        openLoginButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+
+                SessionManager session = SessionManager.getInstance();
+
+                if (session.isLoggedIn()) {
+
+                    // Cerramos sesión.
+                    session.logout();
+
+                    requestVehicleButton.setVisibility(View.GONE);
+                    adminButton.setVisibility(View.GONE);
+
+                    openLoginButton.setText(R.string.login_button_text);
+                    sessionStatus.setText(R.string.session_logged_out);
+
+                } else {
+
+                    // Abrimos el login.
+                    Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+
+                    startActivity(intent);
+                }
+            }
+        });
+
+        requestVehicleButton = findViewById(R.id.request_vehicle_button);
+
+        requestVehicleButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+
+                if (!SessionManager.getInstance().isLoggedIn()) {
+                    return;
+                }
+
+                Intent intent = new Intent(
+                        MainActivity.this,
+                        VehicleRequestActivity.class
+                );
+
+                startActivity(intent);
+            }
+        });
+
+        adminButton = findViewById(R.id.admin_button);
+
+        adminButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+
+                SessionManager session =
+                        SessionManager.getInstance();
+
+                if (!session.isLoggedIn()
+                        || !"ADMIN".equals(session.getRole())) {
+                    return;
+                }
+
+                Intent intent = new Intent(
+                        MainActivity.this,
+                        AdminActivity.class
+                );
+
+                startActivity(intent);
+            }
+        });
+    }
+
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        // Actualizamos la sesión al volver a esta pantalla.
+        refreshSession();
+    }
+
+    private void refreshSession() {
+
+        final String token = SessionManager.getInstance().getToken();
+
+        adminButton.setVisibility(View.GONE);
+
+        //requestVehicleButton.setVisibility(View.GONE);
+
+        // Si no hay JWT, mostramos la opción de iniciar sesión.
+        if (token == null || token.isEmpty()) {
+
+            openLoginButton.setText(R.string.login_button_text);
+            sessionStatus.setText(R.string.session_not_logged_in);
+
+            return;
+        }
+
+        // Hay un token: comprobamos si sigue siendo válido.
+        openLoginButton.setText(R.string.session_logout);
+        sessionStatus.setText(R.string.session_checking);
+
+        executor.execute(new Runnable() {
+
+            @Override
+            public void run() {
+
+                try {
+
+                    final String username = authApi.getCurrentUsername(token);
+
+                    //requestVehicleButton.setVisibility(View.VISIBLE);
+
+                    runOnUiThread(new Runnable() {
+
+                        @Override
+                        public void run() {
+
+                            if (isFinishing() || isDestroyed()) {
+                                return;
+                            }
+
+                            // Comprobamos que seguimos usando la misma sesión.
+                            if (!token.equals(
+                                    SessionManager.getInstance().getToken()
+                            )) {
+                                return;
+                            }
+
+                            // Ahora sí: estamos en el hilo principal.
+                            requestVehicleButton.setVisibility(View.VISIBLE);
+
+                            String role = SessionManager.getInstance().getRole();
+
+                            adminButton.setVisibility( "ADMIN".equals(role) ? View.VISIBLE : View.GONE);
+
+                            sessionStatus.setText( getString(
+                                            R.string.session_active,
+                                            username,
+                                            role
+                                    ));
+                        }
+                    });
+
+                } catch (AuthApi.HttpException error) {
+
+                    if (error.getStatusCode() == 401) {
+
+                        // El servidor ha rechazado el JWT.
+                        runOnUiThread(new Runnable() {
+
+                            @Override
+                            public void run() {
+
+                                if (isFinishing() || isDestroyed()) {
+                                    return;
+                                }
+
+                                if (!token.equals(
+                                        SessionManager.getInstance().getToken()
+                                )) {
+                                    return;
+                                }
+
+                                SessionManager.getInstance().logout();
+
+                                openLoginButton.setText(
+                                        R.string.login_button_text
+                                );
+
+                                sessionStatus.setText(
+                                        R.string.session_expired
+                                );
+                            }
+                        });
+
+                    } else {
+
+                        showSessionWarning(token);
+                    }
+
+                } catch (IOException error) {
+
+                    showSessionWarning(token);
+
+                } catch (JSONException error) {
+
+                    showSessionWarning(token);
+                }
+            }
+        });
+    }
+
+    private void showSessionWarning(final String token) {
+
+        runOnUiThread(new Runnable() {
+
+            @Override
+            public void run() {
+
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (!token.equals(
+                        SessionManager.getInstance().getToken()
+                )) {
+                    return;
+                }
+
+                sessionStatus.setText(R.string.session_check_failed);
+            }
+        });
     }
 
     private void search() {
@@ -178,8 +406,16 @@ public class MainActivity extends Activity {
         });
     }
 
-
     private void showDemoHistory() {
+        // El historial real todavía no está conectado a la API.
+        historyList.removeAllViews();
+        historyStatus.setText(R.string.history_pending);
+        historySection.setVisibility(View.VISIBLE);
+    }
+
+    /*
+    private void showDemoHistory() {
+
 
         // Registros ficticios para probar la interfaz.
         HistoryRecord[] records = {
@@ -208,10 +444,7 @@ public class MainActivity extends Activity {
 
             TextView item = new TextView(this);
 
-            item.setText(
-                    record.getType() + " · " + record.getDate()
-                            + "\n" + record.getDescription()
-            );
+            item.setText(record.getType() + " · " + record.getDate() + "\n" + record.getDescription());
 
             item.setTextColor(getColor(R.color.text_primary));
             item.setTextSize(16);
@@ -227,6 +460,9 @@ public class MainActivity extends Activity {
         // Mostramos la tarjeta.
         historySection.setVisibility(View.VISIBLE);
     }
+
+     */
+
 
     private void setLoading(boolean value) {
         searchButton.setEnabled(!value);
