@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfil de usuario</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <div>
+            <img src="images/logo_horizontal.png" class="logo" alt="Logo AutentIFPcar">
+        </div>
+        <nav id="navMenu" class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="soporte.html">Soporte</a>
+        </nav>
+    </header>
+    <main>
+        <div class="card card-blue">
+            <h2 class="card-title">Perfil de usuario</h2>
+            <div class="info-block">
+                <p>Nombre de usuario: <span id="perfilnomUsuario">---</span></p>
+                <p>Correo: <span id="perfilEmail">---</span></p>
+                <p>Rol de usuario: <span id="perfilRol">---</span></p>
+            </div>
+            <div>
+                <h3>Mis vehículos:</h3>
+                <ul id="listaVehiculos" class="item-list" aria-live="polite"></ul>
+            </div>
+            <button type="button" id="btnLogout" class="btn">Cerrar sesión</button>
+            <div id="statusMessage" class="status-message" aria-live="polite"></div>
+        </div>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

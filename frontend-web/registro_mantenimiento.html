@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de mantenimiento</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <div>
+            <img src="images/logo_horizontal.png" class="logo" alt="Logo AutentIFPcar">
+        </div>
+        <nav id="navMenu" class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="soporte.html">Soporte</a>
+        </nav>
+    </header>
+    <main>
+        <div class="card card-red">
+            <h2 class="card-title">Registro de mantenimiento</h2>
+            <form id="mantenimientoForm" method="POST">
+                <div class="form-group">
+                    <label for="tipoMantenimiento">Tipo de mantenimiento:</label>
+                    <input type="text" id="tipoMantenimiento" name="tipoMantenimiento" placeholder="Introduzca tipo de mantenimiento..." required/>
+                </div>
+                <div class="form-group">
+                    <label for="nombreTaller">Nombre del taller:</label>
+                    <input type="text" id="nombreTaller" name="nombreTaller" placeholder="Introduzca nombre del taller..." required/>
+                </div>
+                <div class="form-group">
+                    <label for="fechaHora">Fecha y hora:</label>
+                    <input type="datetime-local" id="fechaHora" name="fechaHora" required/>
+                </div>
+                <div class="form-group">
+                    <label for="descripcionMantenimiento">Descripción de mantenimiento:</label>
+                    <textarea id="descripcionMantenimiento" name="descripcion" rows="4" placeholder="Describa el mantenimiento realizado..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="facturaArchivo">Factura:</label>
+                    <input type="file" id="facturaArchivo" name="factura" accept=".pdf,.jpg,.jpeg,.png"/>
+                </div>
+                <button type="submit" class="btn">Registrar mantenimiento</button>
+            </form>
+            <div id="statusMessage" class="status-message" aria-live="polite"></div>
+        </div>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

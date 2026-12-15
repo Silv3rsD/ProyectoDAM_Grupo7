@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de vehículo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <div>
+            <img src="images/logo_horizontal.png" class="logo" alt="Logo AutentIFPcar">
+        </div>
+        <nav id="navMenu" class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="soporte.html">Soporte</a>
+        </nav>
+    </header>
+    <main>
+        <div class="card card-red">
+            <h2 class="card-title">Registro de vehículo</h2>
+            <form id="registroVehiculoForm" method="POST">
+                <div class="form-group">
+                    <label for="bastidor">Nº de bastidor:</label>
+                    <input type="text" id="bastidor" name="vin" maxlength="17" placeholder="Introduzca número de bastidor..." required/>
+                </div>
+                <div class="form-group">
+                    <label for="matricula">Matrícula:</label>
+                    <input type="text" id="matricula" name="licensePlate" placeholder="Introduzca matrícula..." required/>
+                </div>
+                <div class="form-group">
+                    <label for="marca">Marca:</label>
+                    <input type="text" id="marca" name="brand" placeholder="Introduzca marca de coche..." required/>
+                </div>
+                <div class="form-group">
+                    <label for="modelo">Modelo:</label>
+                    <input type="text" id="modelo" name="model" placeholder="Introduzca modelo de coche..." required/>
+                </div>
+                <div class="form-group">
+                    <label for="kilometraje">Kilometraje actual:</label>
+                    <input type="number" id="kilometraje" name="currentMileage" placeholder="Introduzca km actuales..." required/>
+                </div>
+                <div class="form-group">
+                    <label for="anioCreacion">Año de creación:</label>
+                    <input type="number" id="anioCreacion" name="manufacturingYear" step="1" placeholder="Introduzca año de creación..." required/>
+                </div>
+                <button type="submit" class="btn">Registrar vehículo</button>
+            </form>
+            <div id="statusMessage" class="status-message" aria-live="polite"></div>
+        </div>
+    </main>
+    <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body data-page="registro">
+    <header>
+        <div>
+            <img src="images/logo_horizontal.png" class="logo" alt="Logo AutentIFPcar">
+        </div>
+        <nav id="navMenu" class="nav-menu ">
+            <a href="index.html">Inicio</a>
+            <a href="soporte.html">Soporte</a>
+        </nav> 
+    </header>
+
+    <main>
+        <div class="card card-blue">
+            <h2 class="card-title">Registro</h2>
+            <form id="registroForm" method="POST">
+                <div class="form-group">
+                    <label for="registroUsername">Nombre de usuario:</label>
+                    <input type="text" id="registroUsername" name="username" minlength="3" maxlength="50" placeholder="Introduzca su nombre de usuario..." autocomplete="username" required/>
+                </div>
+                <div class="form-group">
+                    <label for="registroEmail">Correo electrónico:</label>
+                    <input type="email" id="registroEmail" name="email" placeholder="Introduzca su correo..." autocomplete="email" required/>
+                </div>
+                <div class="form-group">
+                    <label for="registroPassword">Contraseña:</label>
+                    <input type="password" id="registroPassword" name="password" placeholder="Introduzca su contraseña..." autocomplete="new-password" required/>
+                </div>
+
+                <p>¿Ya tienes una cuenta? <a href="login.html">Inicia sesión</a></p>
+                <button type="submit" class="btn">Registrarse</button>
+            </form>
+            <div id="statusMessage" class="status-message" aria-live="polite"></div>
+        </div>
+    </main>
+</body>
+</html>
