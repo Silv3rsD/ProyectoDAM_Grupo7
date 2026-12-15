@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body data-page="login">
+    <header>
+        <div>
+            <img src="images/logo_horizontal.png" class="logo" alt="Logo AutentIFPcar">
+        </div>
+        <nav id="navMenu" class="nav-menu ">
+            <a href="index.html">Inicio</a>
+            <a href="soporte.html">Soporte</a>
+        </nav> 
+    </header>
+
+    <main>
+        <div class="card card-blue">
+            <h2 class="card-title">Iniciar sesión</h2>
+            <form id="loginForm" method="POST">
+                <div class="form-group">
+                    <label for="loginUser">Usuario o correo:</label>
+                    <input type="text" id="loginUser" name="username" placeholder="Introduzca su usuario o correo..." autocomplete="username" required/>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña:</label>
+                    <input type="password" id="loginPassword" name="password" placeholder="Introduzca su contraseña..." autocomplete="current-password" required/>
+                </div>
+
+                <p>¿Todavía no tienes cuenta? <a href="registro.html">Regístrate</a></p>
+                <button type="submit" class="btn">Iniciar sesión</button>
+            </form>
+        </div>
+        <div id="statusMessage" class="status-message" aria-live="polite"></div>
+    </main>
+</body>
+</html>

@@ -10,30 +10,28 @@
 <body>
     <header>
         <div>
-            <img src="logo_horizontal.png" class="logo">
+            <img src="images/logo_horizontal.png" class="logo" alt="Logo AutentIFPcar">
         </div>
-        <!--TIENE CLASES NO DEFINIDAS EN EL CSS. REVISAR-->
-        <nav class="nav-menu ">
-            <a href="index.html" class="nav-link active">Inicio</a>
-            <a href="soporte.html" class="nav-link">Soporte</a>
-            <a href="login.html" class="nav-link btn-login">Inicio de sesión</a>
+        <nav id="navMenu" class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="soporte.html">Soporte</a>
+            <a href="login.html">Inicio de sesión</a>
         </nav> 
     </header>
     <main>
-        <div class="card card-support">
+        <div class="card card-blue">
             <h2 class="card-title">Área de soporte</h2>
             <p>
                 Escríbenos tu correo electrónico si tienes alguna duda o problema 
                 y el equipo de soporte se pondrá en contacto contigo.
             </p>
             <form id="supportForm">
-                <div class="campo">
+                <div class="form-group">
                     <input type="email" id="correo" name="correo" aria-label="correo electrónico" placeholder="nombre@ejemplo.com" required>
                 </div>
-                <button type="submit" id="sendBtn">Enviar consulta</button>
+                <button type="submit" id="sendBtn" class="btn">Enviar consulta</button>
             </form>
-
-            <p id="support-status" role="status" aria-live="polite"></p>
+            <div id="statusMessage" class="status-message" aria-live="polite"></div>
         </div>
     </main>
     <script src="app.js"></script>

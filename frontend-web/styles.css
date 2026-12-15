@@ -10,6 +10,7 @@ body {
     min-height: 100vh;
 }
 
+/*CABECERA Y NAVEGACIÓN*/
 header {
     margin-bottom: 15px;
     padding:10px 10px;
@@ -41,16 +42,18 @@ header {
     color: #ffffff;
 }
 
+/*CONTENEDOR PRINCIPAL Y TARJETAS BASE*/
 main {
     margin-top: 50px;
     padding: 20px;
-    overflow-y: auto;
+    /*overflow-y: auto;
+    justify-content: center;*/
     display: flex;
-    justify-content: center;
     align-items: center;
 }
 
 .card {
+    color: white;
     border-radius: 12px;
     padding: 20px;
     width: 100%;
@@ -58,263 +61,251 @@ main {
     box-shadow: 10PX 10px 10px rgba(0,0,0,0.1);
 }
 
-.card-search {
+/* Modificadores de color según vista */
+.card-blue {
+    background-color: #1A2B83;
+}
+
+.card-red {
     background-color: #6E0000;
-    color: white;
-    max-width: 400px; 
-    width: 100%;
 }
 
 .card-title {
     margin-bottom: 15px;
+    text-decoration: underline;
+    font-size: 22px;
+}
+
+.card p {
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.card a {
+    color: #ffeb3b;
+    font-weight: bold;
+}
+
+/*FORMULARIOS, INPUTS Y BOTONES*/
+.form-group {
+    text-align: left;
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.card input, .card textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
 }
 
 .input-group {
     display: flex;
-    background: white;
+    align-items: center;
+    background: #ffffff;
     border-radius: 4px;
-    padding: 5px;
+    padding: 4px 10px;
     margin-bottom: 15px;
 }
 
-.input-plate {
-    border: none;
-    outline: none;
+.input-group input {
+    margin-bottom: 0;
     padding: 8px;
-    width: 100%;
-    font-size: 16px;
 }
 
-.btn-primary {
+/*BOTÓN BASE*/
+.btn {
     background-color: #7f8c8d;
-    color: black;
+    color: #000000;
     border: none;
-    padding: 10px 20px;
-    border-radius: 4px;
+    padding: 10px 22px;
+    border-radius: 20px;
     cursor: pointer;
     font-weight: bold;
+    font-size: 14px;
     margin: 15px auto 0 auto;
-    display: block;
+    display: inline-block;
     text-decoration: none;
     text-align: center;
-    width: 40%;
+    min-width: 140px;
 }
 
-.btn-primary:hover {
+/* Hover invertido según el color de la tarjeta */
+.card-blue .btn:hover {
+    background-color: #6E0000;
+    color: #ffffff;
+}
+
+.card-red .btn:hover {
     background-color: #1A2B83;
-    color: white;
+    color: #ffffff;
+}
+
+/* Variantes de botón*/
+.btn-blue {
+    background-color: #1A2B83;
+    color: #ffffff;
+}
+
+.btn-blue:hover {
+    background-color:  #7f8c8d;
+    color: #000000;
+}
+
+.btn-green {
+    background-color: #2F831A;
+    color: #ffffff;
+}
+
+.btn-green:hover {
+    opacity: 0.9;
 }
 
 .status-message {
     margin-top: 15px;
     font-size: 13px;
     text-align: center;
-    color: #ffeb3b;
+    color:  #ffeb3b;
 }
 
-.card-detail {
-    background-color: #6E0000;
-    color: white;
-    max-width: 400px; 
-    width: 100%;
-}
-
-.car-image-container img {
-    width: 100%;
-    border-radius: 4px;
-    margin-bottom: 15px;
-    object-fit: cover;
-    height: 140px;
-    background-color: #ddd;
-
-}
-
-.car-info {
-    padding: 15px;
+/*LISTAS (PERFIL, HISTORIAL, ADMIN)*/
+.item-list {
+    list-style: none;
     text-align: left;
+    margin-top: 10px;
 }
 
-.car-info p {
-    margin-bottom: 8px;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.btn-secondary {
-    background-color: #7f8c8d;
-    color: black;
-    border: none;
-    padding: 10px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
-    margin: 15px auto 0 auto;
-    display: block;
-    text-decoration: none;
-    text-align: center;
-    width: 40%;
-    font-size: 13px;
-}
-
-.btn-secondary:hover {
-    background-color: #1A2B83;
-    color: white;
-}
-
-.main-container {
-    display: flex;
-    flex-direction: row;
-    gap: 40px;
-    width: 100%;
-    align-items: flex-start;
-}
-
-.left-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    width: 35%;
-}
-
-.car-image-section {
-    width: 100%;
-    height: 220px;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-    background-color: #ddd;
-}
-
-.car-image-section img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.technical-card {
-    background-color: #6E0000;
-    color: white;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 10PX 10px 10px rgba(0,0,0,0.1);
-    width: 100%;
-}
-
-.technical-card h3 {
-    text-align: center;
-    margin-bottom: 15px;
-    border-bottom: 1px solid rgba(255,255,255,0.3);
-    padding-bottom: 8px;
-    font-size: 20px;
-}
-.car-info p {
-    margin-bottom: 10px;
-    font-size: 15px;
-    line-height: 1.4;
-    font-weight: bold;
-}
-.car-info span {
-    font-weight: lighter;
-}
-
-.btn-pdf {
-    background-color: #1A2B83;
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 14px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-    text-decoration: none;
-}
-
-.btn-pdf:hover {
-    background-color: #7f8c8d;
-    color: black;
-}
-
-.right-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    position: relative;
-    width: 65%;
-}
-
-.history-card {
-    background-color: #6E0000;
-    color: white;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-    min-height: 400px;
-    width: 100%;
-}
-
-.history-card h3 {
-    margin-bottom: 20px;
-    border-bottom: 1px solid rgba(255,255,255,0.3);
-    padding-bottom: 10px;
-    font-size: 22px;
-}
-
-.history-item {
-    color:black;
+.list-item {
     background-color: #B5EBFF;
+    color: #000000;
     border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 15px;
+    padding: 12px;
+    margin-bottom: 10px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
     border-left: 4px solid yellow;
+}
+
+#historyList {
+    overflow-y: auto;
+    padding-right: 6px;
+    max-height: 600px
 }
 
 .history-title {
     font-weight: bold;
     color: black;
-    font-size: 16px;
     margin-bottom: 5px;
 }
 
 .history-details {
-    font-size: 12px;
     color: black;
     margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-style: italic;
+}
+
+.history-details span {
+    text-align: right;
 }
 
 .history-description {
-    font-size: 14px;
-    line-height: 1.4;
+    text-align: left
 }
 
-.card-support {
-    background-color: #1A2B83;
-    color: white;
+.icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/*FICHA TÉCNICA E HISTORIAL (DIVISIÓN 2 COLUMNAS)*/
+.main-container {
+    display: flex;
+    gap: 30px;
+    width: 95%;
+    max-width: 1500px;
+    align-items: start;
+    margin: 20px auto;
+    max-height: 600px;
+}
+
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     width: 40%;
 }
 
-.card-support p {
-    margin-bottom: 15px;
-    line-height: 1.4;
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 60%;
 }
 
-.card-support input {
+
+.car-image-box {
     width: 100%;
-    padding: 10px;
-    border: none;
+    height: 200px;
     border-radius: 4px;
-    margin-bottom: 15px;
+    overflow: hidden;
+    background-color: #dddddd;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
 
-.card-support button {
-    background-color: #95a5a6;
-    color: black;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 4px;
-    cursor: pointer;
+.car-image-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.info-block {
+    text-align: left;
+    margin-top: 10px;
+}
+
+.info-block p {
+    font-size: 14px;
+    margin-bottom: 8px;
     font-weight: bold;
-    margin: 15px auto 0 auto;
-    display: block;
-    text-align: center;
+}
+
+.info-block span {
+    font-weight: normal;
+}
+
+/* PESTAÑAS DEL PANEL ADMIN */
+.admin-tabs {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    max-width: 420px;
+}
+
+.admin-tab {
+    background-color: #7f8c8d;
+    color: #000000;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px 8px 0 0;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.admin-tab.is-active {
+    background-color: #1A2B83;
+    color: #ffffff;
 }
