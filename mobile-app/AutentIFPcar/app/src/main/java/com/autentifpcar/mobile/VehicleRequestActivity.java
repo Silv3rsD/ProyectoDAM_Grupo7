@@ -509,33 +509,17 @@ public class VehicleRequestActivity extends ComponentActivity {
 
                     int code = error.getStatusCode();
 
-                    boolean uncertain = createStarted
-                            && (code == 408 || code == 409 || code >= 500);
+                    boolean uncertain = createStarted && (code == 408 || code == 409 || code >= 500);
 
-                    showSendError(
-                            token,
-                            "Error HTTP: " + code,
-                            uncertain,
-                            documents.size()
-                    );
+                    showSendError( token, "Error HTTP: " + code, uncertain, documents.size());
 
                 } catch (IOException error) {
 
-                    showSendError(
-                            token,
-                            error.getMessage(),
-                            createStarted,
-                            documents.size()
-                    );
+                    showSendError( token, error.getMessage(), createStarted, documents.size());
 
                 } catch (JSONException error) {
 
-                    showSendError(
-                            token,
-                            "Respuesta incorrecta del servidor.",
-                            true,
-                            documents.size()
-                    );
+                    showSendError( token, "Respuesta incorrecta del servidor.", true, documents.size());
                 }
             }
         });
