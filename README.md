@@ -148,11 +148,11 @@ Pendiente de incorporar las pruebas realizadas para comprobar el correcto funcio
 
 ## 10. Estado actual del proyecto
 
-**Pre-alpha (fase temprana de desarrollo).**
+v1
 
-El proyecto se encuentra en desarrollo, por lo que algunas funcionalidades y decisiones técnicas podrán modificarse conforme avance su implementación.
+El proyecto se encuentra desarrollada con la primera versión v1, por lo que algunas funcionalidades y decisiones técnicas podrán modificarse según se vea en posteriores actualizaciones.
 
-La prioridad es conseguir una versión funcional que permita realizar consultas de vehículos, visualizar su historial y gestionar la información mediante los permisos correspondientes.
+La versión funcional permite realizar consultas de vehículos, visualizar su historial y gestionar la información mediante los permisos correspondientes.
 
 ## 11. Equipo de desarrollo
 
